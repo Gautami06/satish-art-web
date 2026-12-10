@@ -43,6 +43,7 @@ export default function Track() {
               <div><span className="muted small">{t('checkout.order_no')}</span><h3 className="h4">{res.orderNo}</h3></div>
               <StatusPill status={res.status} />
             </div>
+            {res.status === 'pending_payment' && res.utrSubmitted && <p className="ok small mt">✅ {t('track.utr_pending')}</p>}
             {res.status !== 'cancelled' && (
               <ol className="timeline">
                 {FLOW.map((s) => (

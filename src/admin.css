@@ -112,3 +112,5 @@
 .a-dthumb small { font-size: 0.65rem; color: #6b7280; text-transform: uppercase; }
 .a-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 600; color: #374151; }
 @media (max-width: 1000px) { .a-charts { grid-template-columns: 1fr; } }
+.a-tag--bad { background: #fee2e2; color: #991b1b; }
+.a-note--bad { border-color: #fca5a5; background: #fef2f2; color: #991b1b; margin-top: 8px; }

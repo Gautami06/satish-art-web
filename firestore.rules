@@ -1,4 +1,6 @@
 rules_version = '2';
+// Satish Art — works on the FREE Firebase "Spark" plan (no Cloud Functions, no Storage).
+// Customers write orders directly; these rules keep them honest. Admins verify payments by hand.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -6,48 +8,72 @@ service cloud.firestore {
       return request.auth != null
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    function d() { return request.resource.data; }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function phoneOk(p) { return p is string && p.matches('^[0-9]{10}$'); }
 
-    // Catalogue: public read, admin write
-    match /products/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /gallery/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
+    // ── Catalogue: public read, admin write ──
+    match /products/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /gallery/{id}  { allow read: if true; allow write: if isAdmin(); }
 
-    // Quote requests: anyone can create a well-formed enquiry; only admins can read/manage
+    // ── Settings: "public" (UPI ID for checkout) readable by all; "business" (GSTIN, bank) admins only ──
+    match /settings/public   { allow read: if true; allow write: if isAdmin(); }
+    match /settings/business { allow read, write: if isAdmin(); }
+    match /counters/{id}     { allow read, write: if isAdmin(); }
+
+    // ── Quote requests ──
     match /enquiries/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'product', 'quantity', 'message', 'lang', 'status', 'createdAt'])
-        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10}$')
-        && request.resource.data.message is string && request.resource.data.message.size() <= 1500
-        && request.resource.data.status == 'new'
-        && request.resource.data.createdAt == request.time;
+      allow create: if d().keys().hasOnly(['name', 'phone', 'email', 'product', 'quantity', 'message', 'lang', 'status', 'createdAt'])
+        && str(d().name, 80) && d().name.size() >= 2 && phoneOk(d().phone)
+        && str(d().message, 1500) && d().status == 'new' && d().createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
 
-    // Orders are created only by Cloud Functions (prices verified server-side)
-    match /orders/{id} {
-      allow read, update, delete: if isAdmin();
-      allow create: if false;
+    // ── Orders: doc id = order number. Customers may create, and later add a UPI transaction ID (UTR) once. ──
+    match /orders/{orderNo} {
+      allow create: if d().keys().hasOnly(['orderNo', 'customer', 'notes', 'payMode', 'lang', 'items', 'subtotal', 'gst', 'total', 'status', 'history', 'createdAt'])
+        && d().orderNo == orderNo && orderNo.matches('^SA-[0-9]{6}-[A-Z0-9]{4}$')
+        && d().payMode in ['upi', 'later']
+        && d().status == (d().payMode == 'upi' ? 'pending_payment' : 'placed')
+        && d().items is list && d().items.size() > 0 && d().items.size() <= 30
+        && d().total is number && d().total > 0 && d().total < 10000000
+        && phoneOk(d().customer.phone) && str(d().customer.name, 80) && str(d().notes, 1500)
+        && d().createdAt == request.time;
+      allow update: if isAdmin()
+        || (resource.data.status == 'pending_payment' && !('utr' in resource.data)
+            && d().diff(resource.data).affectedKeys().hasOnly(['utr', 'utrAt'])
+            && d().utr is string && d().utr.matches('^[A-Za-z0-9]{6,30}$') && d().utrAt == request.time);
+      allow read, delete: if isAdmin();
     }
 
-    // Business settings for invoices — admins only
-    match /settings/{id} {
-      allow read, write: if isAdmin();
+    // ── Public order tracking: id = "<orderNo>-<10-digit phone>". Can be fetched by exact id only, never listed. ──
+    match /tracking/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if d().keys().hasOnly(['orderNo', 'status', 'items', 'total', 'history', 'createdAt', 'utrSubmitted'])
+        && id == d().orderNo + '-' + id.split('-')[3] && phoneOk(id.split('-')[3])
+        && d().status in ['pending_payment', 'placed'] && d().createdAt == request.time;
+      allow update: if isAdmin()
+        || (d().diff(resource.data).affectedKeys().hasOnly(['utrSubmitted']) && d().utrSubmitted == true);
+      allow delete: if isAdmin();
     }
 
-    // Admin list: users may only check their own entry. Add admins from the Firebase console.
+    // ── Customer designs (logo / photo / 3D mockup), stored as small compressed images ──
+    match /designs/{id} {
+      allow create: if d().keys().hasOnly(['orderNo', 'index', 'text', 'sub', 'textColor', 'logo', 'photo', 'mockup', 'createdAt'])
+        && (d().logo == null || str(d().logo, 700000))
+        && (d().photo == null || str(d().photo, 700000))
+        && (d().mockup == null || str(d().mockup, 300000))
+        && d().createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+
+    // ── Admins: add yourself from the Firebase console ──
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
-    // Everything else ("mail", "counters", …) is server-only
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }

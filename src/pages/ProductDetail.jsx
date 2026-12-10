@@ -21,7 +21,7 @@ function Customizer({ model, value, onChange }) {
     e.target.value = ''
     if (!f) return
     try {
-      const { img, dataUrl } = await loadDesignImage(f, field === 'logo' ? 640 : 720)
+      const { img, dataUrl } = await loadDesignImage(f, field === 'logo' ? 520 : 600)
       onChange({ ...value, [field]: img, [`${field}Data`]: dataUrl })
     } catch (err) { toast.error(err.message) }
   }

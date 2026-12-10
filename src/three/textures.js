@@ -215,7 +215,7 @@ export function badgeTexture(design) {
 }
 
 /** Load a File into a downscaled image + small JPEG/PNG data URL (for saving with the order). */
-export function loadDesignImage(file, max = 640) {
+export function loadDesignImage(file, max = 560) {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) return reject(new Error('Please choose an image file'))
     if (file.size > 8 * 1024 * 1024) return reject(new Error('Image must be under 8 MB'))
@@ -228,8 +228,12 @@ export function loadDesignImage(file, max = 640) {
       cv.height = Math.round(img.height * s)
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height)
       URL.revokeObjectURL(url)
-      const png = file.type === 'image/png' || file.type === 'image/svg+xml' // keep transparency for logos
-      const dataUrl = cv.toDataURL(png ? 'image/png' : 'image/jpeg', 0.85)
+      // WebP keeps logo transparency and stays small (designs are saved in the free database, max ~700 KB each)
+      let dataUrl = cv.toDataURL('image/webp', 0.85)
+      if (!dataUrl.startsWith('data:image/webp')) {
+        const png = file.type === 'image/png' || file.type === 'image/svg+xml'
+        dataUrl = cv.toDataURL(png ? 'image/png' : 'image/jpeg', 0.85)
+      }
       const out = new Image()
       out.onload = () => resolve({ img: out, dataUrl })
       out.src = dataUrl

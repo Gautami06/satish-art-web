@@ -67,8 +67,15 @@ const en = {
   checkout: {
     title: 'Checkout', details: 'Delivery details', name: 'Full name', phone: 'Mobile number', email: 'Email',
     address: 'Address', city: 'City / Taluka', pincode: 'PIN code', gstin: 'GSTIN (optional)', notes: 'Design notes (logo, slogan, colours…)',
-    pay_mode: 'Payment', pay_online: 'Pay online now', pay_online_d: 'UPI, cards, net-banking via Razorpay — fastest processing.',
+    pay_mode: 'Payment',
     pay_later: 'Confirm first, pay later', pay_later_d: 'We call you to confirm artwork and delivery, then share a payment link.',
+    pay_upi: 'Pay by UPI', pay_upi_d: 'GPay, PhonePe, Paytm or any UPI app — scan the QR after placing the order. No extra charges.',
+    success_upi: 'Now pay by UPI below and enter the transaction ID. We confirm your order as soon as the payment is verified.',
+    upi_title: 'Pay by UPI', upi_scan: 'Scan this QR with any UPI app (GPay, PhonePe, Paytm, BHIM). The amount and order number fill in automatically.',
+    upi_open: 'Pay with UPI app', upi_id: 'UPI ID', utr_label: 'After paying, enter the UPI transaction ID (UTR / Ref. no.)',
+    utr_submit: 'Submit payment', utr_hint: 'Find the 12-digit UTR / reference number in your UPI app under the payment details.',
+    utr_done: 'Payment details received. We will verify and confirm your order.', utr_error: 'Could not save. Please WhatsApp us the payment screenshot.',
+    wa_send: 'Send order on WhatsApp',
     place: 'Place order', placing: 'Placing order…', summary: 'Order summary',
     success_title: 'Order received!', success_paid: 'Payment successful. We will contact you to finalise the artwork.',
     success_placed: 'We will call you shortly to confirm details and payment.', order_no: 'Your order number',
@@ -78,7 +85,7 @@ const en = {
   track: {
     title: 'Track your order', sub: 'Enter your order number and the mobile number used while ordering.',
     order_no: 'Order number (e.g. SA-261210-AB12)', phone: 'Mobile number', btn: 'Track', not_found: 'No order found. Please check the details.',
-    placed_on: 'Placed on',
+    placed_on: 'Placed on', utr_pending: 'Payment details received — being verified.',
   },
   status: {
     pending_payment: 'Awaiting payment', placed: 'Order placed', paid: 'Paid', confirmed: 'Confirmed',
@@ -86,7 +93,7 @@ const en = {
   },
   footer: { desc: 'Premium election and promotional materials for campaigns across Maharashtra. Trusted since 1991.', quick: 'Quick links', contact: 'Contact', rights: 'All rights reserved.' },
   common: {
-    loading: 'Loading…', back: 'Back', demo: 'Demo mode — sample data, simulated payments. Connect Firebase to go live.',
+    loading: 'Loading…', back: 'Back', demo: 'Demo mode — sample data saved only in this browser. Connect Firebase (free) to go live.',
     call_now: 'Call now', whatsapp_us: 'WhatsApp us', lang: 'Language', install: 'Install app',
   },
 }
@@ -157,8 +164,15 @@ const mr = {
   checkout: {
     title: 'चेकआउट', details: 'डिलिव्हरी तपशील', name: 'पूर्ण नाव', phone: 'मोबाइल नंबर', email: 'ईमेल',
     address: 'पत्ता', city: 'शहर / तालुका', pincode: 'पिन कोड', gstin: 'GSTIN (ऐच्छिक)', notes: 'डिझाइन तपशील (लोगो, घोषवाक्य, रंग…)',
-    pay_mode: 'पेमेंट', pay_online: 'आत्ता ऑनलाइन पेमेंट', pay_online_d: 'Razorpay द्वारे UPI, कार्ड, नेट-बँकिंग — सर्वात जलद.',
+    pay_mode: 'पेमेंट',
     pay_later: 'आधी खात्री, नंतर पेमेंट', pay_later_d: 'डिझाइन व डिलिव्हरी निश्चित करण्यासाठी आम्ही फोन करू, नंतर पेमेंट लिंक पाठवू.',
+    pay_upi: 'UPI ने पेमेंट', pay_upi_d: 'GPay, PhonePe, Paytm किंवा कोणतेही UPI ॲप — ऑर्डर दिल्यानंतर QR स्कॅन करा. कोणतेही अतिरिक्त शुल्क नाही.',
+    success_upi: 'आता खाली UPI ने पेमेंट करा आणि व्यवहार क्रमांक टाका. पेमेंट तपासताच आम्ही ऑर्डर निश्चित करू.',
+    upi_title: 'UPI ने पेमेंट करा', upi_scan: 'कोणत्याही UPI ॲपने (GPay, PhonePe, Paytm, BHIM) हा QR स्कॅन करा. रक्कम व ऑर्डर क्रमांक आपोआप भरले जातात.',
+    upi_open: 'UPI ॲपने पेमेंट करा', upi_id: 'UPI आयडी', utr_label: 'पेमेंटनंतर UPI व्यवहार क्रमांक (UTR / Ref. no.) टाका',
+    utr_submit: 'पेमेंट माहिती पाठवा', utr_hint: '१२ अंकी UTR / संदर्भ क्रमांक तुमच्या UPI ॲपमध्ये पेमेंट तपशिलात मिळेल.',
+    utr_done: 'पेमेंट माहिती मिळाली. तपासून आम्ही ऑर्डर निश्चित करू.', utr_error: 'जतन झाले नाही. कृपया पेमेंटचा स्क्रीनशॉट WhatsApp करा.',
+    wa_send: 'ऑर्डर WhatsApp वर पाठवा',
     place: 'ऑर्डर द्या', placing: 'ऑर्डर देत आहे…', summary: 'ऑर्डर सारांश',
     success_title: 'ऑर्डर मिळाली!', success_paid: 'पेमेंट यशस्वी. डिझाइन निश्चित करण्यासाठी आम्ही संपर्क करू.',
     success_placed: 'तपशील व पेमेंट निश्चित करण्यासाठी आम्ही लवकरच फोन करू.', order_no: 'तुमचा ऑर्डर क्रमांक',
@@ -168,7 +182,7 @@ const mr = {
   track: {
     title: 'ऑर्डर ट्रॅक करा', sub: 'ऑर्डर क्रमांक आणि ऑर्डर करताना दिलेला मोबाइल नंबर टाका.',
     order_no: 'ऑर्डर क्रमांक (उदा. SA-261210-AB12)', phone: 'मोबाइल नंबर', btn: 'ट्रॅक करा', not_found: 'ऑर्डर सापडली नाही. कृपया तपशील तपासा.',
-    placed_on: 'ऑर्डर दिनांक',
+    placed_on: 'ऑर्डर दिनांक', utr_pending: 'पेमेंट माहिती मिळाली — तपासणी सुरू आहे.',
   },
   status: {
     pending_payment: 'पेमेंट बाकी', placed: 'ऑर्डर दिली', paid: 'पेमेंट झाले', confirmed: 'निश्चित',
@@ -247,8 +261,15 @@ const hi = {
   checkout: {
     title: 'चेकआउट', details: 'डिलीवरी विवरण', name: 'पूरा नाम', phone: 'मोबाइल नंबर', email: 'ईमेल',
     address: 'पता', city: 'शहर / तालुका', pincode: 'पिन कोड', gstin: 'GSTIN (वैकल्पिक)', notes: 'डिज़ाइन विवरण (लोगो, नारा, रंग…)',
-    pay_mode: 'भुगतान', pay_online: 'अभी ऑनलाइन भुगतान', pay_online_d: 'Razorpay से UPI, कार्ड, नेट-बैंकिंग — सबसे तेज़।',
+    pay_mode: 'भुगतान',
     pay_later: 'पहले पुष्टि, बाद में भुगतान', pay_later_d: 'डिज़ाइन और डिलीवरी तय करने के लिए हम कॉल करेंगे, फिर भुगतान लिंक भेजेंगे।',
+    pay_upi: 'UPI से भुगतान', pay_upi_d: 'GPay, PhonePe, Paytm या कोई भी UPI ऐप — ऑर्डर के बाद QR स्कैन करें। कोई अतिरिक्त शुल्क नहीं।',
+    success_upi: 'अब नीचे UPI से भुगतान करें और ट्रांज़ैक्शन ID डालें। भुगतान जाँचते ही हम ऑर्डर कन्फर्म करेंगे।',
+    upi_title: 'UPI से भुगतान करें', upi_scan: 'किसी भी UPI ऐप (GPay, PhonePe, Paytm, BHIM) से यह QR स्कैन करें। राशि और ऑर्डर नंबर अपने-आप भर जाते हैं।',
+    upi_open: 'UPI ऐप से भुगतान करें', upi_id: 'UPI ID', utr_label: 'भुगतान के बाद UPI ट्रांज़ैक्शन ID (UTR / Ref. no.) डालें',
+    utr_submit: 'भुगतान जानकारी भेजें', utr_hint: '12 अंकों का UTR / रेफ़रेंस नंबर आपके UPI ऐप में भुगतान विवरण में मिलेगा।',
+    utr_done: 'भुगतान जानकारी मिल गई। जाँच कर हम ऑर्डर कन्फर्म करेंगे।', utr_error: 'सेव नहीं हुआ। कृपया भुगतान का स्क्रीनशॉट WhatsApp करें।',
+    wa_send: 'ऑर्डर WhatsApp पर भेजें',
     place: 'ऑर्डर करें', placing: 'ऑर्डर हो रहा है…', summary: 'ऑर्डर सारांश',
     success_title: 'ऑर्डर मिल गया!', success_paid: 'भुगतान सफल। डिज़ाइन तय करने के लिए हम संपर्क करेंगे।',
     success_placed: 'विवरण और भुगतान तय करने के लिए हम जल्द ही कॉल करेंगे।', order_no: 'आपका ऑर्डर नंबर',
@@ -258,7 +279,7 @@ const hi = {
   track: {
     title: 'ऑर्डर ट्रैक करें', sub: 'ऑर्डर नंबर और ऑर्डर करते समय दिया गया मोबाइल नंबर डालें।',
     order_no: 'ऑर्डर नंबर (जैसे SA-261210-AB12)', phone: 'मोबाइल नंबर', btn: 'ट्रैक करें', not_found: 'ऑर्डर नहीं मिला। कृपया विवरण जाँचें।',
-    placed_on: 'ऑर्डर की तारीख',
+    placed_on: 'ऑर्डर की तारीख', utr_pending: 'भुगतान जानकारी मिली — जाँच जारी है।',
   },
   status: {
     pending_payment: 'भुगतान बाकी', placed: 'ऑर्डर हुआ', paid: 'भुगतान हुआ', confirmed: 'पुष्टि हुई',

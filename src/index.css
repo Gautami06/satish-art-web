@@ -397,3 +397,13 @@ textarea { resize: vertical; }
 .footer__legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
 .footer__legal a, .footer__legal button { color: var(--muted); font-size: 0.8rem; }
 .footer__legal a:hover, .footer__legal button:hover { color: var(--saffron); }
+
+/* ── UPI payment ── */
+.upi { padding: 26px; margin-top: 18px; }
+.upi__amt { font-family: var(--serif); font-size: 2.4rem; color: var(--gold); line-height: 1; margin: 4px 0 16px; }
+.upi__grid { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.upi__qr { border-radius: 16px; background: #fff; padding: 10px; width: 220px; height: 220px; }
+.upi__side { flex: 1 1 220px; display: grid; gap: 12px; }
+.upi__id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; border: 1px dashed rgba(242, 191, 60, 0.5); }
+.upi__id b { font-size: 1.05rem; letter-spacing: 0.02em; }
+.upi__utr { margin-top: 18px; display: grid; gap: 8px; }

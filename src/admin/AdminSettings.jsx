@@ -5,7 +5,7 @@ import { getSettings, saveSettings } from '../lib/api'
 const FIELDS = [
   ['legalName', 'Business / legal name'], ['gstin', 'GSTIN'], ['address', 'Address (printed on invoices)', 'textarea'],
   ['state', 'State'], ['stateCode', 'State code (Maharashtra = 27)'], ['phone', 'Phone'], ['email', 'Email'],
-  ['bank', 'Bank details (A/c no, IFSC, bank)', 'textarea'], ['upi', 'UPI ID'], ['invoicePrefix', 'Invoice number prefix'],
+  ['upi', 'UPI ID — customers pay to this at checkout (e.g. satishart@okaxis)'], ['bank', 'Bank details (A/c no, IFSC, bank)', 'textarea'], ['invoicePrefix', 'Invoice number prefix'],
   ['terms', 'Invoice terms & conditions', 'textarea'],
 ]
 
@@ -39,11 +39,11 @@ export default function AdminSettings() {
         <div className="a-row a-end mt"><button className="a-btn a-btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button></div>
       </form>
       <div className="a-card mt">
-        <h3>Alerts for new orders and enquiries</h3>
+        <h3>New order alerts (free)</h3>
         <ul className="a-list">
-          <li><b>WhatsApp (free, to your own number):</b> follow callmebot.com → “WhatsApp” to get an API key, then put <code>ALERT_WHATSAPP=91XXXXXXXXXX</code> and <code>CALLMEBOT_APIKEY=…</code> in <code>functions/.env</code> and redeploy the functions.</li>
-          <li><b>E-mail:</b> install the Firebase extension “Trigger Email from Firestore” (collection <code>mail</code>) and set <code>ADMIN_EMAIL</code> in <code>functions/.env</code>.</li>
-          <li><b>Messages to customers:</b> on the Orders page, after you change a status, tap the WhatsApp button. The message is already written in the customer's language.</li>
+          <li>Keep this admin panel open on your phone or laptop. Each new order shows a pop-up and a notification. Allow notifications when your browser asks.</li>
+          <li>After ordering, customers also get a <b>“Send order on WhatsApp”</b> button, so the order details reach your WhatsApp as well.</li>
+          <li>To message a customer, open the order, choose the new status, and tap the WhatsApp button. The message is already written in the customer's language.</li>
         </ul>
       </div>
     </>

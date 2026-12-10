@@ -73,7 +73,7 @@ export async function downloadInvoice(order, settings) {
   docPdf.text(order.invoiceNo || '—', M, y)
   docPdf.text(order.invoiceDate ? new Date(order.invoiceDate).toLocaleDateString('en-IN') : '—', M + 150, y)
   docPdf.text(order.orderNo, M + 270, y)
-  docPdf.text(order.paymentId ? `Paid online (${order.paymentId})` : order.payMode === 'online' ? 'Online – pending' : 'Pay later', M + 390, y, { maxWidth: W - M - (M + 390) })
+  docPdf.text(order.utr ? `UPI (UTR ${order.utr})` : order.payMode === 'upi' ? 'UPI – pending' : 'Pay later', M + 390, y, { maxWidth: W - M - (M + 390) })
 
   y += 26
   docPdf.setDrawColor(230, 226, 220); docPdf.line(M, y - 12, W - M, y - 12)
@@ -148,11 +148,11 @@ export async function downloadInvoice(order, settings) {
 /** Orders → CSV (opens in Excel / Google Sheets). */
 export function ordersToCsv(orders) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const head = ['Order No', 'Date', 'Status', 'Customer', 'Phone', 'City', 'PIN', 'GSTIN', 'Items', 'Subtotal', 'GST', 'Total', 'Payment', 'Payment ID', 'Invoice No']
+  const head = ['Order No', 'Date', 'Status', 'Customer', 'Phone', 'City', 'PIN', 'GSTIN', 'Items', 'Subtotal', 'GST', 'Total', 'Payment', 'UPI UTR', 'Invoice No']
   const rows = orders.map((o) => [
     o.orderNo, o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN') : '', o.status, o.customer?.name, o.customer?.phone, o.customer?.city,
     o.customer?.pincode, o.customer?.gstin, (o.items || []).map((l) => `${l.name?.en || l.id} x ${l.qty}`).join('; '),
-    o.subtotal, o.gst, o.total, o.payMode, o.paymentId || '', o.invoiceNo || '',
+    o.subtotal, o.gst, o.total, o.payMode, o.utr || '', o.invoiceNo || '',
   ])
   const csv = [head, ...rows].map((r) => r.map(esc).join(',')).join('\r\n')
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })

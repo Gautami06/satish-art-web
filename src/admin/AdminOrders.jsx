@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { listOrders, updateOrderStatus, ORDER_STATUSES, money, issueInvoice, getSettings, designUrls } from '../lib/api'
+import { listOrders, listProducts, computeTotals, updateOrderStatus, ORDER_STATUSES, money, issueInvoice, getSettings, designUrls } from '../lib/api'
 import { downloadInvoice, ordersToCsv } from './invoice'
 import { asset, siteUrl } from '../lib/asset'
 
@@ -70,8 +70,18 @@ export default function AdminOrders() {
   const [open, setOpen] = useState(null)
   const [filter, setFilter] = useState('active')
   const [q, setQ] = useState('')
+  const [byId, setById] = useState({})
   const load = () => listOrders().then(setItems).catch((e) => { console.error(e); toast.error('Could not load orders') })
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    listProducts({ includeInactive: true }).then((ps) => setById(Object.fromEntries(ps.map((p) => [p.id, p])))).catch(() => {})
+  }, [])
+  // Orders are written by the customer's browser (free plan), so re-check every total against today's prices.
+  const priceCheck = (o) => {
+    if (!Object.keys(byId).length || !o.items?.every((l) => byId[l.id])) return null
+    const t = computeTotals(o.items.map((l) => ({ id: l.id, qty: l.qty })), byId)
+    return Math.abs(t.total - o.total) > 1 ? t.total : null
+  }
 
   const change = async (o, status) => {
     const note = status === 'dispatched' ? prompt('Courier / tracking note (optional):') || '' : ''
@@ -120,7 +130,14 @@ export default function AdminOrders() {
                     <td><b>{o.orderNo}</b>{o.items?.some((l) => l.design) && <span title="Custom design"> 🎨</span>}<div className="a-muted">{o.createdAt?.toLocaleString('en-IN')}</div></td>
                     <td>{o.customer?.name}<div className="a-muted">{o.customer?.phone} · {o.customer?.city}</div></td>
                     <td><b>{money(o.total)}</b></td>
-                    <td>{o.payMode === 'online' ? (o.paymentId ? <span className="a-tag a-tag--ok">Paid online</span> : <span className="a-tag a-tag--warn">Online – unpaid</span>) : <span className="a-tag">Pay later</span>}</td>
+                    <td>
+                      {['paid', 'confirmed', 'in_production', 'dispatched', 'delivered'].includes(o.status) && (o.utr || o.payMode === 'upi')
+                        ? <span className="a-tag a-tag--ok">Paid (UPI)</span>
+                        : o.payMode === 'upi'
+                          ? (o.utr ? <span className="a-tag a-tag--warn">UTR received – verify</span> : <span className="a-tag">UPI – not paid yet</span>)
+                          : <span className="a-tag">Pay later</span>}
+                      {priceCheck(o) != null && <div><span className="a-tag a-tag--bad" title="Total does not match current prices">⚠ check price</span></div>}
+                    </td>
                     <td>
                       <select value={o.status} onChange={(e) => change(o, e.target.value)} aria-label="Status">
                         {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
@@ -157,7 +174,15 @@ export default function AdminOrders() {
                           <p>{o.customer?.name}<br />{o.customer?.address}<br />{o.customer?.city} – {o.customer?.pincode}</p>
                           {o.customer?.gstin && <p>GSTIN: {o.customer.gstin}</p>}
                           {o.customer?.email && <p>{o.customer.email}</p>}
-                          {o.paymentId && <p className="a-muted">Razorpay payment: {o.paymentId}</p>}
+                          {o.utr && (
+                            <div className="a-note">
+                              <b>UPI transaction ID (UTR): {o.utr}</b><br />
+                              Check that {money(o.total)} with this UTR reached your bank / UPI app, then set the status to <b>paid</b>.
+                            </div>
+                          )}
+                          {priceCheck(o) != null && (
+                            <div className="a-note a-note--bad">⚠ Order total {money(o.total)} does not match today's prices ({money(priceCheck(o))}). Confirm the amount with the customer.</div>
+                          )}
                           <h4>History</h4>
                           <ul className="a-hist">{o.history?.map((h, i) => <li key={i}>{h.status.replace('_', ' ')}: {new Date(h.at?._seconds ? h.at._seconds * 1000 : h.at?.seconds ? h.at.seconds * 1000 : h.at).toLocaleString('en-IN')} {h.note && `· ${h.note}`}</li>)}</ul>
                         </div>

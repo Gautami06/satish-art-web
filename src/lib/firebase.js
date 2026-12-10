@@ -1,8 +1,6 @@
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
-import { getStorage } from 'firebase/storage'
-import { getFunctions } from 'firebase/functions'
 
 const env = import.meta.env
 
@@ -19,10 +17,9 @@ const config = {
 export const isDemo = !config.apiKey || !config.projectId
 
 export const app = isDemo ? null : initializeApp(config)
-export const db = app ? getFirestore(app) : null
+// Offline cache: repeat visits read products/gallery from the phone, saving the free daily quota.
+export const db = app ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }) : null
 export const auth = app ? getAuth(app) : null
-export const storage = app ? getStorage(app) : null
-export const functions = app ? getFunctions(app, env.VITE_FUNCTIONS_REGION || 'asia-south1') : null
 
 export const BUSINESS = {
   phone: env.VITE_BUSINESS_PHONE || '919422063554',

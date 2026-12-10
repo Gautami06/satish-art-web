@@ -20,7 +20,7 @@ const POLICIES = {
         <ul>
           <li><b>Orders and enquiries:</b> name, mobile number, e-mail (optional), delivery address, PIN code, GSTIN (optional) and any design notes.</li>
           <li><b>Custom designs:</b> logos, photos and text you upload to personalise products.</li>
-          <li><b>Payments:</b> handled by Razorpay. We never see or store your card, UPI PIN or bank login. We receive only a payment reference and status.</li>
+          <li><b>Payments:</b> made directly from your UPI app to our UPI ID. We never see your UPI PIN or bank login. We receive only the payment reference (UTR) that you enter.</li>
           <li><b>Technical data:</b> basic information your browser sends (device type, pages visited) for security and performance. Your cart and language choice are kept in your own browser.</li>
         </ul>
         <h3>How we use it</h3>
@@ -29,7 +29,7 @@ const POLICIES = {
           <li>To contact you by phone or WhatsApp about your order, design proofs and delivery.</li>
           <li>To meet legal, tax and accounting requirements.</li>
         </ul>
-        <p>We do not sell or rent your personal information. We share it only with service providers we need to run the business: Google Firebase (hosting and database, India region), Razorpay (payments) and courier partners (delivery). We also share it where the law requires.</p>
+        <p>We do not sell or rent your personal information. We share it only with service providers we need to run the business: Google Firebase (database), GitHub (website hosting) and courier partners (delivery). We also share it where the law requires.</p>
         <h3>Your designs</h3>
         <p>Logos and photos you upload are used only to produce your order. By uploading, you confirm you have the right to use them, including any party symbols, names and photographs. Design files are kept for up to 12 months for reprints, then deleted on request.</p>
         <h3>Retention and your rights</h3>
@@ -80,7 +80,7 @@ const POLICIES = {
           <li>If items arrive damaged, misprinted (different from the approved proof) or short in quantity, tell us within <b>48 hours of delivery</b> with photos. We will reprint, replace or refund the affected items.</li>
         </ul>
         <h3>Refund process</h3>
-        <p>Approved refunds go back to the original payment method through Razorpay within <b>5–7 working days</b>. Your bank may take a little longer to show the credit.</p>
+        <p>Approved refunds are sent to your UPI ID or bank account within <b>5–7 working days</b>.</p>
         <p>To request a cancellation or refund, call or WhatsApp {BUSINESS.phoneDisplay} or e-mail <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> with your order number.</p>
       </>
     ),

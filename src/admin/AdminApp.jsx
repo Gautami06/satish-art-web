@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { watchAdmin, adminLogin, adminLogout, resetPassword } from '../lib/api'
+import { watchAdmin, adminLogin, adminLogout, resetPassword, watchNewOrders } from '../lib/api'
 import { isDemo } from '../lib/firebase'
 import Dashboard from './Dashboard'
 import AdminProducts from './AdminProducts'
@@ -47,6 +47,15 @@ export default function AdminApp() {
   const [s, setS] = useState({ loading: true })
   const [menu, setMenu] = useState(false)
   useEffect(() => watchAdmin((x) => setS({ ...x, loading: false })), [])
+  // Free live alerts: while the panel is open, new orders pop up (and show a browser notification).
+  useEffect(() => {
+    if (!s.isAdmin) return
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
+    return watchNewOrders((o) => {
+      toast.success(`New order ${o.orderNo} — ₹${o.total} from ${o.customer?.name}`, { duration: 8000 })
+      try { if (Notification.permission === 'granted') new Notification('Satish Art — new order', { body: `${o.orderNo} · ₹${o.total} · ${o.customer?.name}`, icon: asset('/icons/icon-192.png') }) } catch { /* ignore */ }
+    })
+  }, [s.isAdmin])
 
   if (s.loading) return <div className="a-center">Loading…</div>
   if (!s.user) return <Login />
