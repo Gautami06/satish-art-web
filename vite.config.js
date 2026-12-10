@@ -2,7 +2,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// VITE_BASE lets the site live in a sub-folder (GitHub Pages: /repo-name/). Default '/' (Firebase Hosting).
+const base = process.env.VITE_BASE || '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -15,25 +19,25 @@ export default defineConfig({
         theme_color: '#07140b',
         background_color: '#07140b',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         lang: 'en-IN',
         categories: ['shopping', 'business'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Products', url: '/products' },
-          { name: 'Track order', url: '/track' },
+          { name: 'Products', url: `${base}products` },
+          { name: 'Track order', url: `${base}track` },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'],
         globIgnores: ['**/video/**', '**/*.woff', '**/AdminApp-*', '**/pdf-*', '**/Charts-*'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/^\/__/, /^\/api/],
         runtimeCaching: [
           {
@@ -42,7 +46,7 @@ export default defineConfig({
             options: { cacheName: 'product-images', expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/img/') || url.pathname.endsWith('.jpg'),
+            urlPattern: ({ url }) => url.pathname.includes('/img/') || url.pathname.endsWith('.jpg'),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'site-images' },
           },

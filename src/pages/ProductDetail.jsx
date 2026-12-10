@@ -9,6 +9,7 @@ import { tr } from '../i18n'
 import { Reveal, Spinner } from '../components/ui'
 import { loadDesignImage } from '../three/textures'
 import { usePageTitle } from '../lib/seo'
+import { asset } from '../lib/asset'
 
 const ProductViewer = lazy(() => import('../three/ProductViewer'))
 const TEXT_COLORS = ['#FFFFFF', '#0A1A0F', '#F2BF3C', '#FF6B00', '#138808', '#1E40AF']
@@ -143,11 +144,11 @@ export default function ProductDetail() {
                 </div>
               ) : (
                 <div className="pd__photos">
-                  <img src={p.images?.[img]} alt={name} />
+                  <img src={asset(p.images?.[img])} alt={name} />
                   {p.images?.length > 1 && (
                     <div className="thumbs">
                       {p.images.map((u, i) => (
-                        <button key={u} className={i === img ? 'on' : ''} onClick={() => setImg(i)}><img src={u} alt="" /></button>
+                        <button key={u} className={i === img ? 'on' : ''} onClick={() => setImg(i)}><img src={asset(u)} alt="" /></button>
                       ))}
                     </div>
                   )}

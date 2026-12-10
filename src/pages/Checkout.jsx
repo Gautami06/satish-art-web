@@ -10,6 +10,7 @@ import { tr } from '../i18n'
 import { SectionHead, Spinner } from '../components/ui'
 import { Summary } from './Cart'
 import { usePageTitle } from '../lib/seo'
+import { siteUrl } from '../lib/asset'
 
 async function celebrate() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -90,7 +91,7 @@ export default function Checkout() {
           order_id: res.razorpay.orderId,
           name: 'Satish Art',
           description: `Order ${res.orderNo}`,
-          image: `${location.origin}/img/logo.jpg`,
+          image: siteUrl('img/logo.jpg'),
           prefill: { name: customer.name, contact: '+91' + phone, email: customer.email || undefined },
           notes: { orderNo: res.orderNo },
           theme: { color: '#FF6B00' },

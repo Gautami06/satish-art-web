@@ -6,6 +6,7 @@ import { computeTotals, money, unitPrice } from '../lib/api'
 import { usePageTitle } from '../lib/seo'
 import { tr } from '../i18n'
 import { SectionHead, Spinner } from '../components/ui'
+import { asset } from '../lib/asset'
 
 export function Summary({ lines, totals, lng }) {
   const { t } = useTranslation()
@@ -51,7 +52,7 @@ export default function Cart() {
                 const min = p.minOrder || 1
                 return (
                   <div key={it.key} className="citem glass">
-                    <img src={it.design?.mockup || p.images?.[0]} alt="" />
+                    <img src={it.design?.mockup || asset(p.images?.[0])} alt="" />
                     <div className="citem__info">
                       <Link to={`/products/${p.id}`}><b>{tr(p.name, lng)}</b></Link>
                       <div className="muted small">

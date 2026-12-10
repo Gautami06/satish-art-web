@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { listProducts, saveProduct, deleteProduct, uploadImage, money } from '../lib/api'
+import { asset } from '../lib/asset'
 
 const MODELS = ['cap', 'flag', 'saree', 'tshirt', 'badge', 'banner', 'sticker', 'muffler']
 const EMPTY = {
@@ -103,7 +104,7 @@ function Editor({ initial, onClose, onSaved }) {
         <div className="a-row a-wrap">
           {p.images.map((u, i) => (
             <span key={u + i} className="a-thumb">
-              <img src={u} alt="" />
+              <img src={asset(u)} alt="" />
               <button type="button" onClick={() => set('images', p.images.filter((_, j) => j !== i))}>✕</button>
               {i > 0 && <button type="button" className="a-thumb__first" title="Make main photo" onClick={() => set('images', [u, ...p.images.filter((_, j) => j !== i)])}>★</button>}
             </span>
@@ -148,7 +149,7 @@ export default function AdminProducts() {
             <tbody>
               {items.map((p) => (
                 <tr key={p.id}>
-                  <td><img className="a-tthumb" src={p.images?.[0]} alt="" /></td>
+                  <td><img className="a-tthumb" src={asset(p.images?.[0])} alt="" /></td>
                   <td><b>{p.name.en}</b><div className="a-muted">{p.name.mr} · {p.name.hi}</div></td>
                   <td>{money(p.price)}{p.unit === 'sqft' ? '/sqft' : ''}{p.tiers?.length > 0 && <div className="a-muted">{p.tiers.length} bulk tier{p.tiers.length > 1 ? 's' : ''}</div>}</td>
                   <td>{p.minOrder}</td>

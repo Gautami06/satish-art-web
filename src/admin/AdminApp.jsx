@@ -10,6 +10,7 @@ import AdminEnquiries from './AdminEnquiries'
 import AdminOrders from './AdminOrders'
 import AdminSettings from './AdminSettings'
 import '../admin.css'
+import { asset } from '../lib/asset'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -23,7 +24,7 @@ function Login() {
   return (
     <div className="a-login">
       <form className="a-card" onSubmit={submit}>
-        <img src="/img/logo.webp" alt="" width="56" height="56" />
+        <img src={asset('/img/logo.webp')} alt="" width="56" height="56" />
         <h1>Satish Art Admin</h1>
         {isDemo && <p className="a-note">Demo mode: any email/password works.</p>}
         <label>Email<input type="email" required={!isDemo} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>
@@ -66,12 +67,12 @@ export default function AdminApp() {
   return (
     <div className="a-shell">
       <aside className={`a-side ${menu ? 'open' : ''}`}>
-        <div className="a-brand"><img src="/img/logo.webp" alt="" width="36" height="36" /><b>Satish Art</b></div>
+        <div className="a-brand"><img src={asset('/img/logo.webp')} alt="" width="36" height="36" /><b>Satish Art</b></div>
         <nav onClick={() => setMenu(false)}>
           {links.map(([to, l, ic]) => <NavLink key={to} to={`/admin/${to}`} end={to === ''}>{ic} {l}</NavLink>)}
         </nav>
         <div className="a-side__foot">
-          <a href="/" target="_blank" rel="noopener">↗ View website</a>
+          <a href={asset('/')} target="_blank" rel="noopener">↗ View website</a>
           <span className="a-muted">{s.user.email}</span>
           <button className="a-btn a-btn--sm" onClick={adminLogout}>Sign out</button>
         </div>

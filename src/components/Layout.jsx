@@ -7,6 +7,7 @@ import { LANGS } from '../i18n'
 import Intro from './Intro'
 import { useCart } from '../context/CartContext'
 import { BUSINESS, waLink, isDemo } from '../lib/firebase'
+import { asset } from '../lib/asset'
 
 const BackgroundScene = lazy(() => import('../three/BackgroundScene'))
 
@@ -70,7 +71,7 @@ export default function Layout() {
       {gl ? (
         <Suspense fallback={null}><BackgroundScene dim={loc.pathname !== '/' ? 'strong' : pastHero ? 'soft' : ''} /></Suspense>
       ) : (
-        <div className="bg3d bg3d--fallback" aria-hidden="true" />
+        <div className="bg3d bg3d--fallback" aria-hidden="true" style={{ backgroundImage: `url(${asset('/img/hero-bg.webp')})` }} />
       )}
       <div className="grain" aria-hidden="true" />
       <Intro />
@@ -79,7 +80,7 @@ export default function Layout() {
 
       <header className={`nav ${scrolled ? 'nav--solid' : ''} ${isDemo ? 'nav--demo' : ''}`}>
         <Link to="/" className="brand" aria-label="Satish Art home">
-          <img src="/img/logo.webp" alt="" width="44" height="44" />
+          <img src={asset('/img/logo.webp')} alt="" width="44" height="44" />
           <span><b>Satish Art</b><small>Since {BUSINESS.since}</small></span>
         </Link>
         <nav id="mainnav" className={`nav__links ${open ? 'open' : ''}`} aria-label="Main">
@@ -116,7 +117,7 @@ export default function Layout() {
       <footer className="footer">
         <div className="wrap footer__grid">
           <div>
-            <div className="brand brand--lg"><img src="/img/logo.webp" alt="" width="52" height="52" /><span><b>Satish <em>Art</em></b></span></div>
+            <div className="brand brand--lg"><img src={asset('/img/logo.webp')} alt="" width="52" height="52" /><span><b>Satish <em>Art</em></b></span></div>
             <p className="muted">{t('footer.desc')}</p>
           </div>
           <div>

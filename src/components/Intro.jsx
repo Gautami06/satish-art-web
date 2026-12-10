@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { asset } from '../lib/asset'
 
 const LETTERS = 'SATISH ART'.split('')
 
@@ -51,7 +52,7 @@ export default function Intro() {
           <motion.div className="intro__half intro__half--top" exit={{ y: '-100%' }} transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }} />
           <motion.div className="intro__half intro__half--bot" exit={{ y: '100%' }} transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }} />
           <motion.div className="intro__center" exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.4 }}>
-            <motion.img src="/img/logo.webp" alt="" width="88" height="88" className="intro__logo"
+            <motion.img src={asset('/img/logo.webp')} alt="" width="88" height="88" className="intro__logo"
               initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', damping: 12, stiffness: 120 }} />
             <div className="intro__word" aria-label="Satish Art">
               {LETTERS.map((c, i) => (

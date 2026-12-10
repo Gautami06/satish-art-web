@@ -6,6 +6,7 @@ import { CatalogProvider } from './context/CatalogContext'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import { Spinner } from './components/ui'
+import { BASE } from './lib/asset'
 
 const Products = lazy(() => import('./pages/Products'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
@@ -29,7 +30,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASE.replace(/\/$/, '') || undefined}>
       <CatalogProvider>
         <CartProvider>
           <Toaster position="bottom-center" toastOptions={{ style: { background: '#0f2a17', color: '#fff', border: '1px solid rgba(255,255,255,.12)' } }} />

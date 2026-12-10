@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
+import { asset } from '../lib/asset'
 import {
   flagTexture, luxeFlagTexture, sareeTexture, mufflerTexture, bannerTexture, stickerTexture, printTexture, badgeTexture,
 } from './textures'
@@ -135,7 +136,7 @@ export function Cap({ color = '#FF6B00', design, scale = 1, ...props }) {
 }
 
 export function Badge({ color = '#F2BF3C', design, scale = 1, ...props }) {
-  const logo = useTexture('/img/logo.webp')
+  const logo = useTexture(asset('/img/logo.webp'))
   logo.colorSpace = THREE.SRGBColorSpace
   const custom = useMemo(() => (design && (design.logo || design.photo || design.text) ? badgeTexture(design) : null), [design])
   return (

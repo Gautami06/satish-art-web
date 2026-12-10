@@ -8,6 +8,7 @@ import { listGallery } from '../lib/api'
 import { BUSINESS, waLink } from '../lib/firebase'
 import { tr } from '../i18n'
 import { usePageTitle } from '../lib/seo'
+import { asset } from '../lib/asset'
 
 function Counter({ to, suffix = '' }) {
   const ref = useRef()
@@ -112,8 +113,8 @@ export default function Home() {
             </div>
           </div>
           <Reveal delay={0.15} className="videocard glass">
-            <video controls playsInline preload="none" poster="/img/video-poster.jpg" aria-label={t('about.video')}>
-              <source src="/video/showcase.mp4" type="video/mp4" />
+            <video controls playsInline preload="none" poster={asset('/img/video-poster.jpg')} aria-label={t('about.video')}>
+              <source src={asset('/video/showcase.mp4')} type="video/mp4" />
             </video>
             <div className="videocard__cap"><span className="dot" /> {t('about.video')} · Est. {BUSINESS.since}</div>
           </Reveal>
@@ -174,7 +175,7 @@ export default function Home() {
           <div className="marquee" aria-label={t('gallery.title')}>
             <div className="marquee__track">
               {[...gallery, ...gallery].map((g, i) => (
-                <figure key={i} className="marquee__item"><img src={g.url} alt={tr(g.caption, lng)} loading="lazy" /></figure>
+                <figure key={i} className="marquee__item"><img src={asset(g.url)} alt={tr(g.caption, lng)} loading="lazy" /></figure>
               ))}
             </div>
           </div>

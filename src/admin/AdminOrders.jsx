@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { listOrders, updateOrderStatus, ORDER_STATUSES, money, issueInvoice, getSettings, designUrls } from '../lib/api'
 import { downloadInvoice, ordersToCsv } from './invoice'
+import { asset, siteUrl } from '../lib/asset'
 
 const wa = (phone, msg) => `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`
 
@@ -12,7 +13,7 @@ const TEMPLATES = {
     paid: (o) => `Namaste ${o.customer.name}, we have received your payment of ₹${o.total} for order ${o.orderNo}. Thank you!`,
     confirmed: (o) => `Namaste ${o.customer.name}, your order ${o.orderNo} is confirmed. Printing starts soon.`,
     in_production: (o) => `Namaste ${o.customer.name}, your order ${o.orderNo} is now being printed.`,
-    dispatched: (o, note) => `Namaste ${o.customer.name}, your order ${o.orderNo} has been dispatched.${note ? ' ' + note : ''} Track: ${location.origin}/track?o=${o.orderNo}`,
+    dispatched: (o, note) => `Namaste ${o.customer.name}, your order ${o.orderNo} has been dispatched.${note ? ' ' + note : ''} Track: ${siteUrl('track')}?o=${o.orderNo}`,
     delivered: (o) => `Namaste ${o.customer.name}, your order ${o.orderNo} has been delivered. Thank you for choosing Satish Art! 🙏`,
     cancelled: (o) => `Namaste ${o.customer.name}, your order ${o.orderNo} has been cancelled. Please call us if you have any questions.`,
     pending_payment: (o) => `Namaste ${o.customer.name}, your order ${o.orderNo} (₹${o.total}) is waiting for payment. Reply here and we will send you a payment link.`,
@@ -22,7 +23,7 @@ const TEMPLATES = {
     paid: (o) => `नमस्कार ${o.customer.name}, ऑर्डर ${o.orderNo} साठी ₹${o.total} पेमेंट मिळाले. धन्यवाद!`,
     confirmed: (o) => `नमस्कार ${o.customer.name}, तुमची ऑर्डर ${o.orderNo} निश्चित झाली आहे. छपाई लवकरच सुरू होईल.`,
     in_production: (o) => `नमस्कार ${o.customer.name}, तुमच्या ऑर्डर ${o.orderNo} ची छपाई सुरू आहे.`,
-    dispatched: (o, note) => `नमस्कार ${o.customer.name}, तुमची ऑर्डर ${o.orderNo} पाठवली आहे.${note ? ' ' + note : ''} ट्रॅक: ${location.origin}/track?o=${o.orderNo}`,
+    dispatched: (o, note) => `नमस्कार ${o.customer.name}, तुमची ऑर्डर ${o.orderNo} पाठवली आहे.${note ? ' ' + note : ''} ट्रॅक: ${siteUrl('track')}?o=${o.orderNo}`,
     delivered: (o) => `नमस्कार ${o.customer.name}, तुमची ऑर्डर ${o.orderNo} पोहोचली आहे. सतीश आर्ट निवडल्याबद्दल धन्यवाद! 🙏`,
     cancelled: (o) => `नमस्कार ${o.customer.name}, तुमची ऑर्डर ${o.orderNo} रद्द झाली आहे. काही प्रश्न असल्यास कृपया फोन करा.`,
     pending_payment: (o) => `नमस्कार ${o.customer.name}, ऑर्डर ${o.orderNo} (₹${o.total}) चे पेमेंट बाकी आहे. येथे उत्तर द्या, आम्ही पेमेंट लिंक पाठवू.`,
@@ -32,7 +33,7 @@ const TEMPLATES = {
     paid: (o) => `नमस्ते ${o.customer.name}, ऑर्डर ${o.orderNo} के लिए ₹${o.total} का भुगतान मिल गया। धन्यवाद!`,
     confirmed: (o) => `नमस्ते ${o.customer.name}, आपका ऑर्डर ${o.orderNo} कन्फर्म हो गया है। प्रिंटिंग जल्द शुरू होगी।`,
     in_production: (o) => `नमस्ते ${o.customer.name}, आपके ऑर्डर ${o.orderNo} की प्रिंटिंग चल रही है।`,
-    dispatched: (o, note) => `नमस्ते ${o.customer.name}, आपका ऑर्डर ${o.orderNo} भेज दिया गया है।${note ? ' ' + note : ''} ट्रैक: ${location.origin}/track?o=${o.orderNo}`,
+    dispatched: (o, note) => `नमस्ते ${o.customer.name}, आपका ऑर्डर ${o.orderNo} भेज दिया गया है।${note ? ' ' + note : ''} ट्रैक: ${siteUrl('track')}?o=${o.orderNo}`,
     delivered: (o) => `नमस्ते ${o.customer.name}, आपका ऑर्डर ${o.orderNo} पहुँच गया है। सतीश आर्ट चुनने के लिए धन्यवाद! 🙏`,
     cancelled: (o) => `नमस्ते ${o.customer.name}, आपका ऑर्डर ${o.orderNo} रद्द कर दिया गया है। कोई सवाल हो तो कॉल करें।`,
     pending_payment: (o) => `नमस्ते ${o.customer.name}, ऑर्डर ${o.orderNo} (₹${o.total}) का भुगतान बाकी है। यहाँ जवाब दें, हम भुगतान लिंक भेजेंगे।`,
@@ -55,8 +56,8 @@ function DesignThumbs({ design }) {
       {design.textColor && <span className="a-dot" style={{ background: design.textColor }} title={`Text ${design.textColor}`} />}
       <div className="a-row a-wrap">
         {u && ['mockup', 'logo', 'photo'].map((k) => u[k] && (
-          <a key={k} href={u[k]} target="_blank" rel="noopener" download={`${k}.png`} className="a-dthumb" title={`Open ${k}`}>
-            <img src={u[k]} alt={k} /><small>{k}</small>
+          <a key={k} href={asset(u[k])} target="_blank" rel="noopener" download={`${k}.png`} className="a-dthumb" title={`Open ${k}`}>
+            <img src={asset(u[k])} alt={k} /><small>{k}</small>
           </a>
         ))}
       </div>

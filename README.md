@@ -38,6 +38,19 @@ Without a `.env` file the site runs in **demo mode**. It uses sample products, p
 
 ---
 
+## Put it live on GitHub Pages (free; the link works for anyone)
+1. Create a new repository on github.com, e.g. `satish-art-web`. You can make it Public.
+2. Push the code:
+```bash
+git remote add origin https://github.com/<your-username>/satish-art-web.git
+git push -u origin main
+```
+3. In the repo, open **Settings → Pages → Source** and choose **GitHub Actions**.
+4. Wait 2–3 minutes. Check the **Actions** tab for a green tick. The site is then live at `https://<your-username>.github.io/satish-art-web/`
+5. Every `git push` after this updates the site automatically.
+
+Without Firebase secrets, the GitHub Pages site runs in **demo mode**. Data is saved only in each visitor's own browser, which is good for a portfolio or demo. To make it a real shop, do the Firebase steps below. Then add each `VITE_FIREBASE_*` value as a repository secret (**Settings → Secrets and variables → Actions**). Also add `<your-username>.github.io` under Firebase → Authentication → Settings → **Authorized domains**.
+
 ## Go live on Firebase (about 30 minutes)
 
 ### 1. Create the Firebase project

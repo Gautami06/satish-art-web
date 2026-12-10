@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { listGallery, saveGalleryItem, deleteGalleryItem, uploadImage } from '../lib/api'
+import { asset } from '../lib/asset'
 
 export default function AdminGallery() {
   const [items, setItems] = useState(null)
@@ -38,7 +39,7 @@ export default function AdminGallery() {
         <div className="a-gal">
           {items.map((g) => (
             <div key={g.id} className="a-card a-gal__item">
-              <img src={g.url} alt="" />
+              <img src={asset(g.url)} alt="" />
               {['en', 'mr', 'hi'].map((l) => (
                 <input key={l} placeholder={`Caption (${l})`} defaultValue={g.caption?.[l] || ''}
                   onBlur={(e) => e.target.value !== (g.caption?.[l] || '') && update(g, { caption: { ...g.caption, [l]: e.target.value } })} />

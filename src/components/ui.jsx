@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { tr } from '../i18n'
 import { money } from '../lib/api'
+import { asset } from '../lib/asset'
 
 export function Reveal({ children, delay = 0, y = 32, className, as = 'div' }) {
   const M = motion[as]
@@ -45,7 +46,7 @@ export function ProductCard({ p, i = 0 }) {
     <Reveal delay={(i % 4) * 0.08}>
       <Link to={`/products/${p.id}`} className="pcard glass" onMouseMove={onMove} onMouseLeave={onLeave}>
         <div className="pcard__img">
-          <img src={p.images?.[0]} alt={tr(p.name, i18n.language)} loading="lazy" decoding="async" />
+          <img src={asset(p.images?.[0])} alt={tr(p.name, i18n.language)} loading="lazy" decoding="async" />
           <span className="pcard__badge">3D</span>
         </div>
         <div className="pcard__body">

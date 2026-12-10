@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTexture, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import { asset } from '../lib/asset'
 
 // The real Satish Art logo, built in 3D: the fanned CMYK print cards with the "S" swoosh,
 // standing on a glossy plaque that carries the "SATISH ART · DESIGNER & PRINTER" wordmark.
@@ -27,7 +28,7 @@ function cardGeometry() {
 }
 
 export default function Logo3D({ mouse, ...props }) {
-  const [cardTex, textTex] = useTexture(['/img/logo-card.webp', '/img/logo-text.webp'])
+  const [cardTex, textTex] = useTexture([asset('/img/logo-card.webp'), asset('/img/logo-text.webp')])
   cardTex.colorSpace = THREE.SRGBColorSpace
   textTex.colorSpace = THREE.SRGBColorSpace
   cardTex.anisotropy = textTex.anisotropy = 8

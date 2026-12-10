@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset'
 // GST tax invoice as PDF (client-side). Uses jsPDF + autotable, loaded only when needed.
 // Intra-state (buyer in Maharashtra) → CGST + SGST; otherwise IGST.
 // Note: standard PDF fonts have no ₹ glyph, so amounts print as "Rs.".
@@ -46,7 +47,7 @@ export async function downloadInvoice(order, settings) {
   docPdf.setFillColor(12, 34, 20)
   docPdf.rect(0, 0, W, 86, 'F')
   try {
-    const logo = await fetch('/img/logo.jpg').then((r) => r.blob()).then((b) => new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) }))
+    const logo = await fetch(asset('/img/logo.jpg')).then((r) => r.blob()).then((b) => new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) }))
     docPdf.addImage(logo, 'JPEG', M, 18, 50, 50)
   } catch { /* logo optional */ }
   docPdf.setTextColor(255, 255, 255)

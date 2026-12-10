@@ -38,7 +38,7 @@ button { cursor: pointer; background: none; border: 0; }
 .bg3d { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 0.8s var(--ease); }
 .bg3d--strong { opacity: 0.3; }
 .bg3d--soft { opacity: 0.55; }
-.bg3d--fallback { background: url('/img/hero-bg.webp') center/cover; opacity: 0.12; }
+.bg3d--fallback { background-position: center; background-size: cover; opacity: 0.12; }
 .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 main, .footer, .nav { position: relative; z-index: 2; }

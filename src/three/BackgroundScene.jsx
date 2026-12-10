@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { Cap, Badge, TShirt, Saree, Muffler } from './models'
 import Logo3D from './Logo3D'
+import { asset } from '../lib/asset'
 
 // Shared, cheap scroll + pointer state (no React re-renders).
 const input = { scroll: 0, mx: 0, my: 0 }
@@ -32,7 +33,7 @@ const PALETTE = {
 
 function Floaters({ count }) {
   // The real Satish Art logo is printed on every floating product.
-  const logoTex = useTexture('/img/logo-1024.webp')
+  const logoTex = useTexture(asset('/img/logo-1024.webp'))
   const brand = useMemo(() => ({ key: 'brand', logo: logoTex.image, text: 'SATISH ART', textColor: '#D9B866' }), [logoTex])
   const items = useMemo(() => {
     const kinds = ['cap', 'badge', 'saree', 'muffler', 'tshirt', 'badge', 'cap', 'muffler', 'saree', 'badge', 'tshirt', 'cap']
