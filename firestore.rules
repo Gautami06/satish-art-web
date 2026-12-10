@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Catalogue: public read, admin write
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /gallery/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Quote requests: anyone can create a well-formed enquiry; only admins can read/manage
+    match /enquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'product', 'quantity', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10}$')
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1500
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Orders are created only by Cloud Functions (prices verified server-side)
+    match /orders/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false;
+    }
+
+    // Admin list: users may only check their own entry. Add admins from the Firebase console.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Everything else (e.g. "mail" for the email extension) is server-only
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
