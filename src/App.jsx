@@ -14,6 +14,7 @@ const Cart = lazy(() => import('./pages/Cart'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const Track = lazy(() => import('./pages/Track'))
 const Contact = lazy(() => import('./pages/Contact'))
+const Policy = lazy(() => import('./pages/Policy'))
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 function NotFound() {
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="track" element={<Track />} />
                 <Route path="contact" element={<Contact />} />
+                <Route path="policy/:slug" element={<Policy />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

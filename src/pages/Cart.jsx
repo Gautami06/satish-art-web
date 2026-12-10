@@ -2,7 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCart } from '../context/CartContext'
 import { useCatalog } from '../context/CatalogContext'
-import { computeTotals, money } from '../lib/api'
+import { computeTotals, money, unitPrice } from '../lib/api'
+import { usePageTitle } from '../lib/seo'
 import { tr } from '../i18n'
 import { SectionHead, Spinner } from '../components/ui'
 
@@ -26,6 +27,7 @@ export default function Cart() {
   const cart = useCart()
   const { byId, loading } = useCatalog()
   const nav = useNavigate()
+  usePageTitle(t('cart.title'))
 
   if (loading) return <section className="sec page"><Spinner /></section>
   const items = cart.items.filter((it) => byId[it.id])
@@ -49,18 +51,19 @@ export default function Cart() {
                 const min = p.minOrder || 1
                 return (
                   <div key={it.key} className="citem glass">
-                    <img src={p.images?.[0]} alt="" />
+                    <img src={it.design?.mockup || p.images?.[0]} alt="" />
                     <div className="citem__info">
                       <Link to={`/products/${p.id}`}><b>{tr(p.name, lng)}</b></Link>
                       <div className="muted small">
-                        {money(p.price)} {p.unit === 'sqft' ? t('products.per_sqft') : t('products.per_piece')}
+                        {money(unitPrice(p, it.qty))} {p.unit === 'sqft' ? t('products.per_sqft') : t('products.per_piece')}
                         {it.color && <> · <span className="dotc" style={{ background: it.color }} /></>}
                       </div>
+                      {it.design && <div className="ctag">🎨 {t('custom.custom')}{it.design.text && `: “${it.design.text}”`}</div>}
                       {it.qty < min && <div className="warn small">{t('cart.min_warn', { n: min })}</div>}
                     </div>
                     <input className="citem__qty" type="number" min={min} value={it.qty} aria-label={t('products.qty')}
                       onChange={(e) => cart.setQty(it.key, parseInt(e.target.value || '1', 10))} />
-                    <b className="citem__amt">{money(p.price * it.qty)}</b>
+                    <b className="citem__amt">{money(unitPrice(p, it.qty) * it.qty)}</b>
                     <button className="iconbtn" aria-label={t('cart.remove')} onClick={() => cart.remove(it.key)}>✕</button>
                   </div>
                 )

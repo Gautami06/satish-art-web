@@ -7,6 +7,7 @@ const EMPTY = {
   id: '', model: 'cap', order: 99, featured: false, active: true, price: 0, minOrder: 1, unit: 'piece',
   colors: ['#FF6B00'], images: [], name: { en: '', mr: '', hi: '' }, desc: { en: '', mr: '', hi: '' },
   specs: { material: '', print: '', sizes: '', delivery: '' },
+  tiers: [], gstRate: 18, hsn: '', stock: null, lowStockAt: 100,
 }
 
 function Editor({ initial, onClose, onSaved }) {
@@ -67,6 +68,26 @@ function Editor({ initial, onClose, onSaved }) {
           ))}
         </div>
 
+        <div className="a-grid4">
+          <label>GST %<select value={p.gstRate ?? 18} onChange={(e) => set('gstRate', Number(e.target.value))}>{[0, 5, 12, 18, 28].map((r) => <option key={r} value={r}>{r}%</option>)}</select></label>
+          <label>HSN code<input value={p.hsn || ''} onChange={(e) => set('hsn', e.target.value)} /></label>
+          <label>Stock <span className="a-muted">(empty = made to order)</span><input type="number" min="0" value={p.stock ?? ''} onChange={(e) => set('stock', e.target.value === '' ? null : Number(e.target.value))} /></label>
+          <label>Low-stock alert below<input type="number" min="0" value={p.lowStockAt ?? 100} onChange={(e) => set('lowStockAt', Number(e.target.value))} /></label>
+        </div>
+
+        <label>Bulk price tiers <span className="a-muted">(lower price for larger quantities)</span></label>
+        <div className="a-tiers">
+          {(p.tiers || []).map((t, i) => (
+            <span key={i} className="a-tierrow">
+              <input type="number" min="1" value={t.min} onChange={(e) => { const n = [...p.tiers]; n[i] = { ...n[i], min: Number(e.target.value) }; set('tiers', n) }} aria-label="From quantity" />
+              <span className="a-muted">+ pcs @ ₹</span>
+              <input type="number" min="0" step="0.1" value={t.price} onChange={(e) => { const n = [...p.tiers]; n[i] = { ...n[i], price: Number(e.target.value) }; set('tiers', n) }} aria-label="Price" />
+              <button type="button" onClick={() => set('tiers', p.tiers.filter((_, j) => j !== i))} aria-label="Remove tier">✕</button>
+            </span>
+          ))}
+          <button type="button" className="a-btn a-btn--sm" onClick={() => set('tiers', [...(p.tiers || []), { min: (Number(p.minOrder) || 1) * 5, price: Math.round(Number(p.price) * 0.9 * 10) / 10 }])}>+ tier</button>
+        </div>
+
         <label>Colours (3D preview swatches)</label>
         <div className="a-row a-wrap">
           {p.colors.map((c, i) => (
@@ -123,15 +144,16 @@ export default function AdminProducts() {
       {!items ? <p>Loading…</p> : (
         <div className="a-table">
           <table>
-            <thead><tr><th></th><th>Name</th><th>Price</th><th>Min</th><th>Model</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Name</th><th>Price</th><th>Min</th><th>GST</th><th>Stock</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {items.map((p) => (
                 <tr key={p.id}>
                   <td><img className="a-tthumb" src={p.images?.[0]} alt="" /></td>
                   <td><b>{p.name.en}</b><div className="a-muted">{p.name.mr} · {p.name.hi}</div></td>
-                  <td>{money(p.price)}{p.unit === 'sqft' ? '/sqft' : ''}</td>
+                  <td>{money(p.price)}{p.unit === 'sqft' ? '/sqft' : ''}{p.tiers?.length > 0 && <div className="a-muted">{p.tiers.length} bulk tier{p.tiers.length > 1 ? 's' : ''}</div>}</td>
                   <td>{p.minOrder}</td>
-                  <td>{p.model}</td>
+                  <td>{p.gstRate ?? 18}%</td>
+                  <td>{typeof p.stock === 'number' ? <span className={p.stock < (p.lowStockAt || 100) ? 'a-tag a-tag--warn' : ''}>{p.stock}</span> : <span className="a-muted">made to order</span>}</td>
                   <td>{p.active ? <span className="a-tag a-tag--ok">Live</span> : <span className="a-tag">Hidden</span>} {p.featured && <span className="a-tag a-tag--gold">★</span>}</td>
                   <td className="a-nowrap"><button className="a-btn a-btn--sm" onClick={() => setEdit(p)}>Edit</button> <button className="a-btn a-btn--sm a-btn--danger" onClick={() => del(p)}>Delete</button></td>
                 </tr>

@@ -8,6 +8,7 @@ import AdminProducts from './AdminProducts'
 import AdminGallery from './AdminGallery'
 import AdminEnquiries from './AdminEnquiries'
 import AdminOrders from './AdminOrders'
+import AdminSettings from './AdminSettings'
 import '../admin.css'
 
 function Login() {
@@ -61,7 +62,7 @@ export default function AdminApp() {
     )
   }
 
-  const links = [['', 'Dashboard', '📊'], ['orders', 'Orders', '📦'], ['enquiries', 'Enquiries', '✉️'], ['products', 'Products', '🧢'], ['gallery', 'Gallery', '🖼️']]
+  const links = [['', 'Dashboard', '📊'], ['orders', 'Orders', '📦'], ['enquiries', 'Enquiries', '✉️'], ['products', 'Products', '🧢'], ['gallery', 'Gallery', '🖼️'], ['settings', 'Settings', '⚙️']]
   return (
     <div className="a-shell">
       <aside className={`a-side ${menu ? 'open' : ''}`}>
@@ -87,6 +88,7 @@ export default function AdminApp() {
             <Route path="enquiries" element={<AdminEnquiries />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="gallery" element={<AdminGallery />} />
+            <Route path="settings" element={<AdminSettings />} />
           </Routes>
         </div>
       </div>

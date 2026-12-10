@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../lib/seo'
 import { AnimatePresence, motion } from 'framer-motion'
 import { listGallery } from '../lib/api'
 import { tr } from '../i18n'
@@ -7,6 +8,7 @@ import { Reveal, SectionHead, Spinner } from '../components/ui'
 
 export default function Gallery() {
   const { t, i18n } = useTranslation()
+  usePageTitle(t('gallery.title'))
   const [items, setItems] = useState(null)
   const [open, setOpen] = useState(-1)
   useEffect(() => { listGallery().then(setItems).catch(() => setItems([])) }, [])

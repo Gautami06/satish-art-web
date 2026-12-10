@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import {
-  flagTexture, sareeTexture, mufflerTexture, bannerTexture, stickerTexture, printTexture,
+  flagTexture, sareeTexture, mufflerTexture, bannerTexture, stickerTexture, printTexture, badgeTexture,
 } from './textures'
 
 /* ───────────── Cloth: a plane whose vertices wave in the wind ─────────────
@@ -40,8 +40,8 @@ export function Cloth({ width = 3, height = 2, seg = [48, 32], map, color = '#ff
   )
 }
 
-export function Flag({ color = '#FF6B00', scale = 1, ...props }) {
-  const map = useMemo(() => flagTexture(color), [color])
+export function Flag({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const map = useMemo(() => flagTexture(color, design), [color, design])
   return (
     <group scale={scale} {...props}>
       <mesh position={[-1.55, -0.55, 0]} castShadow>
@@ -57,8 +57,8 @@ export function Flag({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function Saree({ color = '#FF6B00', scale = 1, ...props }) {
-  const map = useMemo(() => sareeTexture(color), [color])
+export function Saree({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const map = useMemo(() => sareeTexture(color, design), [color, design])
   return (
     <group scale={scale} {...props}>
       <mesh position={[0, 1.55, 0]} rotation={[0, 0, Math.PI / 2]}>
@@ -70,8 +70,8 @@ export function Saree({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function Muffler({ color = '#FF6B00', scale = 1, ...props }) {
-  const map = useMemo(() => mufflerTexture(color), [color])
+export function Muffler({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const map = useMemo(() => mufflerTexture(color, design), [color, design])
   return (
     <group scale={scale} {...props}>
       <Cloth width={0.6} height={3.2} map={map} pin="top" amp={0.22} speed={1.8} freq={1.2} rotation={[0, 0, 0.12]} />
@@ -79,8 +79,8 @@ export function Muffler({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function Banner({ color = '#FF6B00', scale = 1, ...props }) {
-  const map = useMemo(() => bannerTexture(color), [color])
+export function Banner({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const map = useMemo(() => bannerTexture(color, design), [color, design])
   return (
     <group scale={scale} {...props}>
       {[-1.7, 1.7].map((x) => (
@@ -94,8 +94,8 @@ export function Banner({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function Cap({ color = '#FF6B00', scale = 1, ...props }) {
-  const print = useMemo(() => printTexture(color), [color])
+export function Cap({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const print = useMemo(() => printTexture(color, design), [color, design])
   const brim = useMemo(() => {
     const s = new THREE.Shape()
     s.absellipse(0, 0, 0.95, 0.75, 0, Math.PI, false)
@@ -132,9 +132,10 @@ export function Cap({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function Badge({ color = '#F2BF3C', scale = 1, ...props }) {
+export function Badge({ color = '#F2BF3C', design, scale = 1, ...props }) {
   const logo = useTexture('/img/logo.webp')
   logo.colorSpace = THREE.SRGBColorSpace
+  const custom = useMemo(() => (design && (design.logo || design.photo || design.text) ? badgeTexture(design) : null), [design])
   return (
     <group scale={scale} {...props}>
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
@@ -145,7 +146,7 @@ export function Badge({ color = '#F2BF3C', scale = 1, ...props }) {
       </mesh>
       <mesh position={[0, 0, 0.075]}>
         <circleGeometry args={[0.86, 64]} />
-        <meshStandardMaterial map={logo} roughness={0.25} metalness={0.1} />
+        <meshStandardMaterial map={custom || logo} roughness={0.25} metalness={0.1} />
       </mesh>
       <mesh position={[0, 0, 0.074]}>
         <ringGeometry args={[0.86, 0.92, 64]} />
@@ -172,8 +173,8 @@ function normalizeUV(geo, w, h) {
   return geo
 }
 
-export function Sticker({ color = '#FF6B00', scale = 1, ...props }) {
-  const map = useMemo(() => stickerTexture(color), [color])
+export function Sticker({ color = '#FF6B00', design, scale = 1, ...props }) {
+  const map = useMemo(() => stickerTexture(color, design), [color, design])
   const geo = useMemo(() => normalizeUV(new THREE.ShapeGeometry(roundedRect(1.6, 1.6, 0.25), 12), 1.6, 1.6), [])
   const back = useMemo(() => new THREE.ShapeGeometry(roundedRect(1.66, 1.66, 0.28), 12), [])
   return (
@@ -188,8 +189,8 @@ export function Sticker({ color = '#FF6B00', scale = 1, ...props }) {
   )
 }
 
-export function TShirt({ color = '#FFFFFF', scale = 1, ...props }) {
-  const print = useMemo(() => printTexture(color), [color])
+export function TShirt({ color = '#FFFFFF', design, scale = 1, ...props }) {
+  const print = useMemo(() => printTexture(color, design), [color, design])
   const geo = useMemo(() => {
     const s = new THREE.Shape()
     s.moveTo(-0.32, 1.05)                       // neck left
@@ -225,7 +226,7 @@ export function TShirt({ color = '#FFFFFF', scale = 1, ...props }) {
 const MODELS = { cap: Cap, flag: Flag, saree: Saree, muffler: Muffler, banner: Banner, sticker: Sticker, badge: Badge, tshirt: TShirt }
 
 /** Renders the 3D model for a product type ("cap", "flag", …). */
-export function ProductModel({ model, color, ...props }) {
+export function ProductModel({ model, color, design, ...props }) {
   const C = MODELS[model] || Cap
-  return <C color={color} {...props} />
+  return <C color={color} design={design} {...props} />
 }

@@ -34,13 +34,18 @@ service cloud.firestore {
       allow create: if false;
     }
 
+    // Business settings for invoices — admins only
+    match /settings/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // Admin list: users may only check their own entry. Add admins from the Firebase console.
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
-    // Everything else (e.g. "mail" for the email extension) is server-only
+    // Everything else ("mail", "counters", …) is server-only
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,9 +1,11 @@
 // Sample catalogue. Used in demo mode and by Admin → Products → "Load sample products".
-// Prices are placeholders — set real prices in the admin panel.
+// Prices, bulk tiers and HSN codes are placeholders — set real values in the admin panel.
+// stock: null = made to order (no stock tracking). Set a number to track stock.
 export const SEED_PRODUCTS = [
   {
     id: 'campaign-caps', model: 'cap', order: 1, featured: true, active: true,
     price: 35, minOrder: 100, colors: ['#FF6B00', '#FFFFFF', '#138808', '#1E40AF'],
+    tiers: [{ min: 500, price: 31 }, { min: 2000, price: 28 }], stock: null, lowStockAt: 100, hsn: '6505', gstRate: 5,
     images: ['/img/cap.webp'],
     name: { en: 'Campaign Caps', mr: 'प्रचार टोप्या', hi: 'प्रचार टोपियाँ' },
     desc: {
@@ -16,6 +18,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'election-flags', model: 'flag', order: 2, featured: true, active: true,
     price: 18, minOrder: 200, colors: ['#FF6B00', '#138808', '#1E40AF', '#DC2626'],
+    tiers: [{ min: 1000, price: 15 }, { min: 5000, price: 13 }], stock: null, lowStockAt: 100, hsn: '6307', gstRate: 5,
     images: ['/img/flag.webp'],
     name: { en: 'Election Flags', mr: 'निवडणूक झेंडे', hi: 'चुनाव झंडे' },
     desc: {
@@ -28,6 +31,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'custom-sarees', model: 'saree', order: 3, featured: true, active: true,
     price: 220, minOrder: 50, colors: ['#FF6B00', '#138808', '#1E40AF', '#BE185D'],
+    tiers: [{ min: 200, price: 205 }, { min: 500, price: 190 }], stock: null, lowStockAt: 100, hsn: '5407', gstRate: 5,
     images: ['/img/saree.webp'],
     name: { en: 'Custom Sarees', mr: 'प्रचार साड्या', hi: 'प्रचार साड़ियाँ' },
     desc: {
@@ -40,6 +44,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'campaign-tshirts', model: 'tshirt', order: 4, featured: true, active: true,
     price: 120, minOrder: 50, colors: ['#FFFFFF', '#FF6B00', '#138808', '#111827'],
+    tiers: [{ min: 200, price: 110 }, { min: 1000, price: 99 }], stock: null, lowStockAt: 100, hsn: '6109', gstRate: 5,
     images: ['/img/tshirt.webp'],
     name: { en: 'Campaign T-Shirts', mr: 'प्रचार टी-शर्ट', hi: 'प्रचार टी-शर्ट' },
     desc: {
@@ -52,6 +57,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'campaign-badges', model: 'badge', order: 5, featured: false, active: true,
     price: 8, minOrder: 200, colors: ['#F2BF3C', '#C0C0C0', '#FF6B00'],
+    tiers: [{ min: 1000, price: 6.5 }, { min: 5000, price: 5 }], stock: null, lowStockAt: 100, hsn: '8306', gstRate: 18,
     images: ['/img/badges.webp'],
     name: { en: 'Campaign Badges', mr: 'प्रचार बिल्ले', hi: 'प्रचार बैज' },
     desc: {
@@ -64,6 +70,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'flex-banners', model: 'banner', order: 6, featured: false, active: true,
     price: 12, minOrder: 1, unit: 'sqft', colors: ['#FF6B00', '#1E40AF', '#138808'],
+    tiers: [{ min: 500, price: 10 }], stock: null, lowStockAt: 100, hsn: '4911', gstRate: 18,
     images: ['/img/banners.webp'],
     name: { en: 'Flex Banners & LD Foam', mr: 'फ्लेक्स बॅनर व एलडी फोम', hi: 'फ्लेक्स बैनर और एलडी फोम' },
     desc: {
@@ -76,6 +83,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'vinyl-stickers', model: 'sticker', order: 7, featured: false, active: true,
     price: 3, minOrder: 500, colors: ['#FF6B00', '#FFFFFF', '#138808'],
+    tiers: [{ min: 2000, price: 2.2 }, { min: 10000, price: 1.6 }], stock: null, lowStockAt: 100, hsn: '4821', gstRate: 18,
     images: ['/img/stickers.webp'],
     name: { en: 'Vinyl Stickers', mr: 'व्हिनाइल स्टिकर', hi: 'विनाइल स्टिकर' },
     desc: {
@@ -88,6 +96,7 @@ export const SEED_PRODUCTS = [
   {
     id: 'branded-mufflers', model: 'muffler', order: 8, featured: false, active: true,
     price: 45, minOrder: 100, colors: ['#FF6B00', '#138808', '#1E40AF', '#FFFFFF'],
+    tiers: [{ min: 500, price: 40 }, { min: 2000, price: 36 }], stock: null, lowStockAt: 100, hsn: '6117', gstRate: 5,
     images: ['/img/muffler.webp'],
     name: { en: 'Branded Mufflers', mr: 'प्रचार मफलर / उपरणे', hi: 'प्रचार मफलर / गमछा' },
     desc: {
@@ -108,4 +117,6 @@ export const SEED_GALLERY = [
   { id: 'g6', url: '/img/cap.webp', caption: { en: 'Printed caps', mr: 'छापील टोप्या', hi: 'प्रिंटेड टोपियाँ' }, order: 6 },
 ]
 
+// Default GST % when a product has no gstRate set. Textile items ≤ ₹2,500 are usually 5%, printed items 18% —
+// confirm the HSN codes and rates with your CA.
 export const GST_RATE = 0.18

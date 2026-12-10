@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../lib/seo'
 import toast from 'react-hot-toast'
 import { submitEnquiry } from '../lib/api'
 import { useCatalog } from '../context/CatalogContext'
@@ -9,6 +10,7 @@ import { Reveal, SectionHead } from '../components/ui'
 
 export default function Contact() {
   const { t, i18n } = useTranslation()
+  usePageTitle(t('contact.tag'))
   const { products } = useCatalog()
   const [f, setF] = useState({ name: '', phone: '', email: '', product: '', quantity: '', message: '' })
   const [state, setState] = useState('idle')

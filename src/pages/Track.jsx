@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../lib/seo'
 import { trackOrder, money } from '../lib/api'
 import { tr } from '../i18n'
 import { SectionHead, StatusPill } from '../components/ui'
@@ -9,6 +10,7 @@ const FLOW = ['placed', 'paid', 'confirmed', 'in_production', 'dispatched', 'del
 
 export default function Track() {
   const { t, i18n } = useTranslation()
+  usePageTitle(t('track.title'))
   const [sp] = useSearchParams()
   const [no, setNo] = useState(sp.get('o') || '')
   const [phone, setPhone] = useState('')

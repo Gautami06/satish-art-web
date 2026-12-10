@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
@@ -9,6 +9,16 @@ import { isDemo } from '../lib/firebase'
 import { tr } from '../i18n'
 import { SectionHead, Spinner } from '../components/ui'
 import { Summary } from './Cart'
+import { usePageTitle } from '../lib/seo'
+
+async function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const { default: confetti } = await import('canvas-confetti')
+  const colors = ['#FF6B00', '#F2BF3C', '#FFFFFF', '#138808']
+  confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors })
+  setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0 }, colors }), 250)
+  setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1 }, colors }), 400)
+}
 
 function loadRazorpay() {
   return new Promise((resolve) => {
@@ -30,6 +40,8 @@ export default function Checkout() {
   const [payMode, setPayMode] = useState('online')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(null) // { orderNo, paid, failed }
+  usePageTitle(t('checkout.title'))
+  useEffect(() => { if (done && !done.failed) celebrate() }, [done])
 
   if (loading) return <section className="sec page"><Spinner /></section>
   const items = cart.items.filter((it) => byId[it.id])
@@ -51,8 +63,8 @@ export default function Checkout() {
       const notes = customer.notes
       delete customer.notes
       const res = await placeOrder({
-        items: items.map(({ id, qty, color }) => ({ id, qty, color })),
-        customer, notes, payMode,
+        items: items.map(({ id, qty, color, design }) => ({ id, qty, color, design: design || null })),
+        customer, notes, payMode, lang: i18n.language,
       })
 
       if (payMode !== 'online') {

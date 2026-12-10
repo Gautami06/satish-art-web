@@ -7,6 +7,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { listGallery } from '../lib/api'
 import { BUSINESS, waLink } from '../lib/firebase'
 import { tr } from '../i18n'
+import { usePageTitle } from '../lib/seo'
 
 function Counter({ to, suffix = '' }) {
   const ref = useRef()
@@ -38,6 +39,7 @@ const word = {
 export default function Home() {
   const { t, i18n } = useTranslation()
   const lng = i18n.language
+  usePageTitle(null)
   const { products, loading } = useCatalog()
   const [gallery, setGallery] = useState([])
   useEffect(() => { listGallery().then(setGallery).catch(() => {}) }, [])
@@ -190,6 +192,9 @@ export default function Home() {
             <a className="btn btn--ghost-w btn--lg" href={`tel:+${BUSINESS.phone}`}>📞 {t('common.call_now')}</a>
           </div>
         </Reveal>
+      </section>
+      <section className="rally-space" aria-hidden="true">
+        <Reveal><p>{t('cta.rally')}</p></Reveal>
       </section>
     </>
   )

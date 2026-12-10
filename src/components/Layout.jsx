@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import Lenis from 'lenis'
 import { LANGS } from '../i18n'
+import Intro from './Intro'
 import { useCart } from '../context/CartContext'
 import { BUSINESS, waLink, isDemo } from '../lib/firebase'
 
@@ -24,6 +25,13 @@ export default function Layout() {
   const [scrolled, setScrolled] = useState(false)
   const [pastHero, setPastHero] = useState(false)
   const [gl] = useState(webglOK)
+  const [installEvt, setInstallEvt] = useState(null)
+  useEffect(() => {
+    const on = (e) => { e.preventDefault(); setInstallEvt(e) }
+    window.addEventListener('beforeinstallprompt', on)
+    return () => window.removeEventListener('beforeinstallprompt', on)
+  }, [])
+  const install = async () => { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); setInstallEvt(null) }
 
   // Smooth scrolling (disabled for reduced-motion users)
   useEffect(() => {
@@ -65,6 +73,7 @@ export default function Layout() {
         <div className="bg3d bg3d--fallback" aria-hidden="true" />
       )}
       <div className="grain" aria-hidden="true" />
+      <Intro />
 
       {isDemo && <div className="demo-bar">{t('common.demo')}</div>}
 
@@ -123,7 +132,13 @@ export default function Layout() {
             <a href={BUSINESS.mapsUrl} target="_blank" rel="noopener">📍 {t('contact.visit')}</a>
           </div>
         </div>
-        <div className="wrap footer__btm">© {new Date().getFullYear()} Satish Art. {t('footer.rights')}</div>
+        <div className="wrap footer__btm">
+          <nav className="footer__legal">
+            {['privacy', 'terms', 'refund', 'shipping'].map((k) => <Link key={k} to={`/policy/${k}`}>{t(`policy.${k}`)}</Link>)}
+            {installEvt && <button type="button" onClick={install}>⬇ {t('common.install')}</button>}
+          </nav>
+          <span>© {new Date().getFullYear()} Satish Art. {t('footer.rights')}</span>
+        </div>
       </footer>
 
       <a className="wa-fab" href={waLink('Hello Satish Art! I want to enquire about election materials.')} target="_blank" rel="noopener" aria-label={t('common.whatsapp_us')}>

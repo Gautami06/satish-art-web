@@ -2,6 +2,14 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  custom: {
+    title: 'Customize your design', hint: 'Upload your logo, add a slogan — see it live in 3D.',
+    logo: 'Logo', photo: 'Candidate photo', slogan: 'Slogan / name (e.g. Vote for Ramesh)', name: 'Candidate name',
+    tagline: 'Tagline (e.g. Vikas ka sankalp)', text_color: 'Text colour', remove: 'Remove',
+    saved: 'Design saved & added to cart', add: 'Add custom design to cart', custom: 'Custom design',
+  },
+  policy: { privacy: 'Privacy Policy', terms: 'Terms & Conditions', refund: 'Refund & Cancellation', shipping: 'Shipping & Delivery', updated: 'Last updated' },
+  intro: { tag: 'Election materials since 1991', enter: 'Enter' },
   nav: { home: 'Home', products: 'Products', gallery: 'Gallery', track: 'Track Order', contact: 'Contact', cart: 'Cart', quote: 'Get Quote' },
   hero: {
     badge: 'Trusted campaign partner since 1991',
@@ -24,7 +32,7 @@ const en = {
     view_all: 'View all products', from: 'from', per_piece: '/ piece', per_sqft: '/ sq. ft', min: 'Min. order',
     add: 'Add to cart', added: 'Added to cart', details: 'View details', preview3d: '3D preview', drag: 'Drag to rotate',
     color: 'Colour', qty: 'Quantity', specs: 'Specifications', material: 'Material', print: 'Print', sizes: 'Sizes', delivery: 'Delivery',
-    not_found: 'Product not found.', ask: 'Ask on WhatsApp', all: 'All products', gst_note: 'Prices exclude 18% GST. Final artwork confirmed on WhatsApp.',
+    bulk: 'Bulk pricing — order more, pay less per piece', stock_left: 'Only {{n}} left in stock', out: 'Out of stock', not_found: 'Product not found.', ask: 'Ask on WhatsApp', all: 'All products', gst_note: 'Prices exclude GST (5% on textiles, 18% on printed items). Final artwork is confirmed with you on WhatsApp.',
   },
   why: {
     tag: 'Why Choose Us', title: 'The Satish Art advantage',
@@ -43,7 +51,7 @@ const en = {
     s4t: 'Print & deliver', s4d: 'We print and dispatch to your door.',
   },
   gallery: { tag: 'Our Work', title: 'Gallery', sub: 'A look at campaign materials we have produced.', empty: 'No photos yet.' },
-  cta: { title: 'Ready to win your campaign?', sub: 'Get a free quote today — no commitment.', btn: 'Start on WhatsApp' },
+  cta: { title: 'Ready to win your campaign?', sub: 'Get a free quote today — no commitment.', btn: 'Start on WhatsApp', rally: 'From Kedgaon to every corner of Maharashtra' },
   contact: {
     tag: 'Get In Touch', title: "Let's build your campaign together",
     call: 'Call us', email: 'Email us', visit: 'Visit / directions', whatsapp: 'WhatsApp', whatsapp_d: 'Instant quotes & quick orders',
@@ -54,7 +62,7 @@ const en = {
   },
   cart: {
     title: 'Your cart', empty: 'Your cart is empty.', browse: 'Browse products', remove: 'Remove',
-    subtotal: 'Subtotal', gst: 'GST (18%)', total: 'Total', checkout: 'Proceed to checkout', min_warn: 'Minimum order is {{n}}',
+    subtotal: 'Subtotal', gst: 'GST', total: 'Total', checkout: 'Proceed to checkout', min_warn: 'Minimum order is {{n}}',
   },
   checkout: {
     title: 'Checkout', details: 'Delivery details', name: 'Full name', phone: 'Mobile number', email: 'Email',
@@ -79,11 +87,19 @@ const en = {
   footer: { desc: 'Premium election and promotional materials for campaigns across Maharashtra. Trusted since 1991.', quick: 'Quick links', contact: 'Contact', rights: 'All rights reserved.' },
   common: {
     loading: 'Loading…', back: 'Back', demo: 'Demo mode — sample data, simulated payments. Connect Firebase to go live.',
-    call_now: 'Call now', whatsapp_us: 'WhatsApp us', lang: 'Language',
+    call_now: 'Call now', whatsapp_us: 'WhatsApp us', lang: 'Language', install: 'Install app',
   },
 }
 
 const mr = {
+  custom: {
+    title: 'तुमचे डिझाइन तयार करा', hint: 'लोगो अपलोड करा, घोषवाक्य लिहा — 3D मध्ये लगेच पहा.',
+    logo: 'लोगो', photo: 'उमेदवाराचा फोटो', slogan: 'घोषवाक्य / नाव (उदा. रमेश यांना मत द्या)', name: 'उमेदवाराचे नाव',
+    tagline: 'टॅगलाइन (उदा. विकासाचा संकल्प)', text_color: 'मजकुराचा रंग', remove: 'काढा',
+    saved: 'डिझाइन जतन करून कार्टमध्ये टाकले', add: 'कस्टम डिझाइन कार्टमध्ये टाका', custom: 'कस्टम डिझाइन',
+  },
+  policy: { privacy: 'गोपनीयता धोरण', terms: 'अटी व शर्ती', refund: 'परतावा व रद्द करणे', shipping: 'शिपिंग व डिलिव्हरी', updated: 'शेवटचा बदल' },
+  intro: { tag: '१९९१ पासून निवडणूक साहित्य', enter: 'प्रवेश करा' },
   nav: { home: 'मुख्यपृष्ठ', products: 'उत्पादने', gallery: 'गॅलरी', track: 'ऑर्डर ट्रॅक', contact: 'संपर्क', cart: 'कार्ट', quote: 'कोटेशन मिळवा' },
   hero: {
     badge: '१९९१ पासून विश्वासू प्रचार भागीदार',
@@ -106,7 +122,7 @@ const mr = {
     view_all: 'सर्व उत्पादने पहा', from: 'पासून', per_piece: '/ नग', per_sqft: '/ चौ. फूट', min: 'किमान ऑर्डर',
     add: 'कार्टमध्ये टाका', added: 'कार्टमध्ये टाकले', details: 'तपशील पहा', preview3d: '3D पूर्वदृश्य', drag: 'फिरवण्यासाठी ओढा',
     color: 'रंग', qty: 'संख्या', specs: 'तपशील', material: 'साहित्य', print: 'छपाई', sizes: 'आकार', delivery: 'डिलिव्हरी',
-    not_found: 'उत्पादन सापडले नाही.', ask: 'WhatsApp वर विचारा', all: 'सर्व उत्पादने', gst_note: 'किमतीत १८% GST समाविष्ट नाही. अंतिम डिझाइन WhatsApp वर निश्चित केले जाईल.',
+    bulk: 'घाऊक दर — जास्त ऑर्डर, कमी दर', stock_left: 'फक्त {{n}} शिल्लक', out: 'स्टॉक संपला', not_found: 'उत्पादन सापडले नाही.', ask: 'WhatsApp वर विचारा', all: 'सर्व उत्पादने', gst_note: 'किमतीत GST समाविष्ट नाही (कापड वस्तूंवर ५%, छापील वस्तूंवर १८%). अंतिम डिझाइन WhatsApp वर निश्चित केले जाईल.',
   },
   why: {
     tag: 'आम्हालाच का निवडावे', title: 'सतीश आर्टचे वैशिष्ट्य',
@@ -125,7 +141,7 @@ const mr = {
     s4t: 'छपाई व डिलिव्हरी', s4d: 'आम्ही छापून तुमच्या दारापर्यंत पोहोचवतो.',
   },
   gallery: { tag: 'आमचे काम', title: 'गॅलरी', sub: 'आम्ही तयार केलेल्या प्रचार साहित्याची झलक.', empty: 'अद्याप फोटो नाहीत.' },
-  cta: { title: 'प्रचार जिंकण्यासाठी तयार?', sub: 'आजच मोफत कोटेशन मिळवा — कोणतेही बंधन नाही.', btn: 'WhatsApp वर सुरू करा' },
+  cta: { title: 'प्रचार जिंकण्यासाठी तयार?', sub: 'आजच मोफत कोटेशन मिळवा — कोणतेही बंधन नाही.', btn: 'WhatsApp वर सुरू करा', rally: 'केडगावपासून महाराष्ट्राच्या कानाकोपऱ्यापर्यंत' },
   contact: {
     tag: 'संपर्क करा', title: 'चला, तुमचा प्रचार एकत्र उभारूया',
     call: 'फोन करा', email: 'ईमेल करा', visit: 'भेट द्या / दिशा', whatsapp: 'WhatsApp', whatsapp_d: 'त्वरित कोटेशन व ऑर्डर',
@@ -136,7 +152,7 @@ const mr = {
   },
   cart: {
     title: 'तुमची कार्ट', empty: 'तुमची कार्ट रिकामी आहे.', browse: 'उत्पादने पहा', remove: 'काढा',
-    subtotal: 'उप-एकूण', gst: 'GST (१८%)', total: 'एकूण', checkout: 'चेकआउट करा', min_warn: 'किमान ऑर्डर {{n}}',
+    subtotal: 'उप-एकूण', gst: 'GST', total: 'एकूण', checkout: 'चेकआउट करा', min_warn: 'किमान ऑर्डर {{n}}',
   },
   checkout: {
     title: 'चेकआउट', details: 'डिलिव्हरी तपशील', name: 'पूर्ण नाव', phone: 'मोबाइल नंबर', email: 'ईमेल',
@@ -161,11 +177,19 @@ const mr = {
   footer: { desc: 'महाराष्ट्रभरातील प्रचारासाठी दर्जेदार निवडणूक व प्रचार साहित्य. १९९१ पासून विश्वासार्ह.', quick: 'महत्त्वाच्या लिंक', contact: 'संपर्क', rights: 'सर्व हक्क राखीव.' },
   common: {
     loading: 'लोड होत आहे…', back: 'मागे', demo: 'डेमो मोड — नमुना माहिती, नमुना पेमेंट. लाइव्ह करण्यासाठी Firebase जोडा.',
-    call_now: 'आत्ता फोन करा', whatsapp_us: 'WhatsApp करा', lang: 'भाषा',
+    call_now: 'आत्ता फोन करा', whatsapp_us: 'WhatsApp करा', lang: 'भाषा', install: 'ॲप इन्स्टॉल करा',
   },
 }
 
 const hi = {
+  custom: {
+    title: 'अपना डिज़ाइन बनाएँ', hint: 'लोगो अपलोड करें, नारा लिखें — 3D में तुरंत देखें।',
+    logo: 'लोगो', photo: 'उम्मीदवार की फोटो', slogan: 'नारा / नाम (जैसे रमेश को वोट दें)', name: 'उम्मीदवार का नाम',
+    tagline: 'टैगलाइन (जैसे विकास का संकल्प)', text_color: 'टेक्स्ट का रंग', remove: 'हटाएँ',
+    saved: 'डिज़ाइन सेव होकर कार्ट में जुड़ गया', add: 'कस्टम डिज़ाइन कार्ट में डालें', custom: 'कस्टम डिज़ाइन',
+  },
+  policy: { privacy: 'गोपनीयता नीति', terms: 'नियम व शर्तें', refund: 'रिफंड व रद्दीकरण', shipping: 'शिपिंग व डिलीवरी', updated: 'अंतिम अपडेट' },
+  intro: { tag: '1991 से चुनाव सामग्री', enter: 'प्रवेश करें' },
   nav: { home: 'होम', products: 'उत्पाद', gallery: 'गैलरी', track: 'ऑर्डर ट्रैक', contact: 'संपर्क', cart: 'कार्ट', quote: 'कोटेशन पाएँ' },
   hero: {
     badge: '1991 से भरोसेमंद प्रचार साथी',
@@ -188,7 +212,7 @@ const hi = {
     view_all: 'सभी उत्पाद देखें', from: 'से', per_piece: '/ पीस', per_sqft: '/ वर्ग फुट', min: 'न्यूनतम ऑर्डर',
     add: 'कार्ट में डालें', added: 'कार्ट में डाला गया', details: 'विवरण देखें', preview3d: '3D प्रीव्यू', drag: 'घुमाने के लिए खींचें',
     color: 'रंग', qty: 'मात्रा', specs: 'विवरण', material: 'सामग्री', print: 'प्रिंट', sizes: 'साइज़', delivery: 'डिलीवरी',
-    not_found: 'उत्पाद नहीं मिला।', ask: 'WhatsApp पर पूछें', all: 'सभी उत्पाद', gst_note: 'कीमतों में 18% GST शामिल नहीं है। अंतिम डिज़ाइन WhatsApp पर तय होगा।',
+    bulk: 'थोक दाम — ज़्यादा ऑर्डर, कम दाम', stock_left: 'सिर्फ़ {{n}} बचे हैं', out: 'स्टॉक खत्म', not_found: 'उत्पाद नहीं मिला।', ask: 'WhatsApp पर पूछें', all: 'सभी उत्पाद', gst_note: 'कीमतों में GST शामिल नहीं है (कपड़े पर 5%, प्रिंटेड सामान पर 18%)। अंतिम डिज़ाइन WhatsApp पर तय होगा।',
   },
   why: {
     tag: 'हमें क्यों चुनें', title: 'सतीश आर्ट की खासियत',
@@ -207,7 +231,7 @@ const hi = {
     s4t: 'प्रिंट व डिलीवरी', s4d: 'हम प्रिंट करके आपके दरवाज़े तक पहुँचाते हैं।',
   },
   gallery: { tag: 'हमारा काम', title: 'गैलरी', sub: 'हमारे द्वारा बनाई गई प्रचार सामग्री की झलक।', empty: 'अभी कोई फोटो नहीं।' },
-  cta: { title: 'प्रचार जीतने के लिए तैयार?', sub: 'आज ही मुफ़्त कोटेशन पाएँ — कोई बाध्यता नहीं।', btn: 'WhatsApp पर शुरू करें' },
+  cta: { title: 'प्रचार जीतने के लिए तैयार?', sub: 'आज ही मुफ़्त कोटेशन पाएँ — कोई बाध्यता नहीं।', btn: 'WhatsApp पर शुरू करें', rally: 'केडगाँव से महाराष्ट्र के हर कोने तक' },
   contact: {
     tag: 'संपर्क करें', title: 'आइए, आपका प्रचार साथ मिलकर बनाएँ',
     call: 'कॉल करें', email: 'ईमेल करें', visit: 'आएँ / दिशा', whatsapp: 'WhatsApp', whatsapp_d: 'तुरंत कोटेशन और ऑर्डर',
@@ -218,7 +242,7 @@ const hi = {
   },
   cart: {
     title: 'आपकी कार्ट', empty: 'आपकी कार्ट खाली है।', browse: 'उत्पाद देखें', remove: 'हटाएँ',
-    subtotal: 'उप-योग', gst: 'GST (18%)', total: 'कुल', checkout: 'चेकआउट करें', min_warn: 'न्यूनतम ऑर्डर {{n}}',
+    subtotal: 'उप-योग', gst: 'GST', total: 'कुल', checkout: 'चेकआउट करें', min_warn: 'न्यूनतम ऑर्डर {{n}}',
   },
   checkout: {
     title: 'चेकआउट', details: 'डिलीवरी विवरण', name: 'पूरा नाम', phone: 'मोबाइल नंबर', email: 'ईमेल',
@@ -243,7 +267,7 @@ const hi = {
   footer: { desc: 'पूरे महाराष्ट्र के प्रचार के लिए प्रीमियम चुनाव और प्रचार सामग्री। 1991 से भरोसेमंद।', quick: 'मुख्य लिंक', contact: 'संपर्क', rights: 'सर्वाधिकार सुरक्षित।' },
   common: {
     loading: 'लोड हो रहा है…', back: 'वापस', demo: 'डेमो मोड — नमूना डेटा, नमूना भुगतान। लाइव करने के लिए Firebase जोड़ें।',
-    call_now: 'अभी कॉल करें', whatsapp_us: 'WhatsApp करें', lang: 'भाषा',
+    call_now: 'अभी कॉल करें', whatsapp_us: 'WhatsApp करें', lang: 'भाषा', install: 'ऐप इंस्टॉल करें',
   },
 }
 

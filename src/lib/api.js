@@ -18,22 +18,34 @@ export const ORDER_STATUSES = [
 export const ENQUIRY_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost']
 
 /* ───────────────────────── pricing (mirrored in functions/index.js) ───────────────────────── */
+/** Unit price for a quantity, using bulk tiers [{ min, price }] when present. */
+export function unitPrice(p, qty) {
+  let price = Number(p?.price) || 0
+  for (const t of p?.tiers || []) {
+    if (qty >= Number(t.min) && Number(t.price) > 0 && Number(t.price) < price) price = Number(t.price)
+  }
+  return price
+}
+
 export function computeTotals(items, productsById) {
+  const r2 = (n) => Math.round(n * 100) / 100
   const lines = items.map((it) => {
     const p = productsById[it.id]
-    const price = p ? Number(p.price) || 0 : 0
-    return { ...it, price, amount: Math.round(price * it.qty * 100) / 100 }
+    const price = p ? unitPrice(p, it.qty) : 0
+    const gstRate = p && p.gstRate != null && p.gstRate !== '' ? Number(p.gstRate) : GST_RATE * 100
+    const amount = r2(price * it.qty)
+    return { ...it, price, amount, gstRate, gst: r2((amount * gstRate) / 100), hsn: p?.hsn || '' }
   })
-  const subtotal = lines.reduce((s, l) => s + l.amount, 0)
-  const gst = Math.round(subtotal * GST_RATE * 100) / 100
-  return { lines, subtotal, gst, total: Math.round((subtotal + gst) * 100) / 100 }
+  const subtotal = r2(lines.reduce((s, l) => s + l.amount, 0))
+  const gst = r2(lines.reduce((s, l) => s + l.gst, 0))
+  return { lines, subtotal, gst, total: r2(subtotal + gst) }
 }
 
 export const money = (n) =>
   '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
 
 /* ───────────────────────── demo store ───────────────────────── */
-const KEY = 'satishart_demo_v1'
+const KEY = 'satishart_demo_v2'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 function demoLoad() {
   try {
@@ -103,20 +115,29 @@ export async function submitEnquiry(data) {
 }
 
 /** Creates the order on the server (prices are recalculated there — never trusted from the browser). */
-export async function placeOrder({ items, customer, notes, payMode }) {
+export async function placeOrder({ items, customer, notes, payMode, lang = 'en' }) {
   if (isDemo) {
     await sleep(600)
     const s = demoLoad()
     const byId = Object.fromEntries(s.products.map((p) => [p.id, p]))
+    const need = {}
     for (const it of items) {
       const p = byId[it.id]
       if (!p || !p.active) throw new Error('Product unavailable')
       if (it.qty < (p.minOrder || 1)) throw new Error(`Minimum order for ${p.name.en} is ${p.minOrder}`)
+      need[it.id] = (need[it.id] || 0) + it.qty
+    }
+    for (const [id, q] of Object.entries(need)) {
+      const p = byId[id]
+      if (typeof p.stock === 'number') {
+        if (p.stock < q) throw new Error(`Only ${p.stock} of ${p.name.en} left in stock`)
+        p.stock -= q
+      }
     }
     const t = computeTotals(items, byId)
     const o = {
-      id: uid(), orderNo: orderNo(), customer, notes, payMode,
-      items: t.lines.map((l) => ({ ...l, name: byId[l.id].name })),
+      id: uid(), orderNo: orderNo(), customer, notes, payMode, lang,
+      items: t.lines.map((l) => ({ ...l, name: byId[l.id].name, unit: byId[l.id].unit || 'piece', stockTracked: typeof byId[l.id].stock === 'number' })),
       subtotal: t.subtotal, gst: t.gst, total: t.total,
       status: payMode === 'online' ? 'pending_payment' : 'placed',
       history: [{ status: payMode === 'online' ? 'pending_payment' : 'placed', at: new Date().toISOString() }],
@@ -127,7 +148,7 @@ export async function placeOrder({ items, customer, notes, payMode }) {
     return { orderId: o.id, orderNo: o.orderNo, total: o.total, razorpay: payMode === 'online' ? { demo: true } : null }
   }
   const fn = httpsCallable(functions, 'createOrder')
-  const res = await fn({ items, customer, notes, payMode })
+  const res = await fn({ items, customer, notes, payMode, lang })
   return res.data
 }
 
@@ -210,7 +231,13 @@ export async function uploadImage(file, folder) {
 
 export async function saveProduct(p) {
   const id = p.id || p.name.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || uid()
-  const data = { ...p, id, price: Number(p.price) || 0, minOrder: Number(p.minOrder) || 1, order: Number(p.order) || 99 }
+  const data = {
+    ...p, id, price: Number(p.price) || 0, minOrder: Number(p.minOrder) || 1, order: Number(p.order) || 99,
+    gstRate: p.gstRate == null || p.gstRate === '' ? 18 : Number(p.gstRate),
+    stock: p.stock === '' || p.stock == null ? null : Math.max(0, Number(p.stock)),
+    lowStockAt: Number(p.lowStockAt) || 0,
+    tiers: (p.tiers || []).filter((t) => Number(t.min) > 0 && Number(t.price) > 0).map((t) => ({ min: Number(t.min), price: Number(t.price) })).sort((a, b) => a.min - b.min),
+  }
   if (isDemo) {
     const s = demoLoad()
     const i = s.products.findIndex((x) => x.id === id)
@@ -268,6 +295,9 @@ export async function listOrders() {
 export async function updateOrderStatus(id, status, note = '') {
   if (isDemo) {
     const s = demoLoad(); const o = s.orders.find((x) => x.id === id)
+    if (status === 'cancelled' && o.status !== 'cancelled') {
+      for (const l of o.items) { const p = s.products.find((x) => x.id === l.id); if (p && l.stockTracked && typeof p.stock === 'number') p.stock += l.qty }
+    }
     o.status = status; o.history.push({ status, note, at: new Date().toISOString() }); demoSave(s); return
   }
   const fn = httpsCallable(functions, 'adminUpdateOrder')
@@ -307,4 +337,54 @@ export async function seedSampleData() {
     b.set(doc(db, 'gallery', id), { ...rest, createdAt: serverTimestamp() }, { merge: true })
   }
   await b.commit()
+}
+
+/* ───────────────────────── admin: invoices, settings, designs ───────────────────────── */
+export const DEFAULT_SETTINGS = {
+  legalName: 'Satish Art', gstin: '', address: 'Swami Samarth Road, Kedgaon Station, Tal. Daund, Dist. Pune – 412203',
+  state: 'Maharashtra', stateCode: '27', phone: '+91 94220 63554', email: 'satishart123@gmail.com',
+  bank: '', upi: '', invoicePrefix: 'SA', terms: 'Goods once printed cannot be returned. Subject to Pune jurisdiction.',
+}
+
+export async function getSettings() {
+  if (isDemo) {
+    try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('sa_demo_settings') || '{}') } } catch { return DEFAULT_SETTINGS }
+  }
+  const s = await getDoc(doc(db, 'settings', 'business'))
+  return { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) }
+}
+export async function saveSettings(data) {
+  if (isDemo) { localStorage.setItem('sa_demo_settings', JSON.stringify(data)); return }
+  await setDoc(doc(db, 'settings', 'business'), { ...data, updatedAt: serverTimestamp() }, { merge: true })
+}
+
+/** Assigns (once) a sequential GST invoice number for the financial year. */
+export async function issueInvoice(orderId) {
+  if (isDemo) {
+    const s = demoLoad(); const o = s.orders.find((x) => x.id === orderId)
+    if (!o.invoiceNo) {
+      const d = new Date(); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1
+      const fy = `${y}-${String(y + 1).slice(2)}`
+      s.counters = s.counters || {}
+      s.counters[fy] = (s.counters[fy] || 0) + 1
+      const prefix = (await getSettings()).invoicePrefix || 'SA'
+      o.invoiceNo = `${prefix}/${fy}/${String(s.counters[fy]).padStart(4, '0')}`
+      o.invoiceDate = d.toISOString().slice(0, 10)
+      demoSave(s)
+    }
+    return { invoiceNo: o.invoiceNo, invoiceDate: o.invoiceDate }
+  }
+  const fn = httpsCallable(functions, 'adminIssueInvoice')
+  return (await fn({ orderId })).data
+}
+
+/** Resolves a stored design (data URLs in demo, Storage paths when live) to viewable URLs. */
+export async function designUrls(design) {
+  if (!design) return null
+  if (isDemo || design.logo || design.mockup || design.photo) {
+    return { logo: design.logo || null, photo: design.photo || null, mockup: design.mockup || null }
+  }
+  const get = async (p) => (p ? getDownloadURL(ref(storage, p)).catch(() => null) : null)
+  const [logo, photo, mockup] = await Promise.all([get(design.logoPath), get(design.photoPath), get(design.mockupPath)])
+  return { logo, photo, mockup }
 }

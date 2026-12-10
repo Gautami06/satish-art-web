@@ -6,6 +6,12 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
     }
 
+    // Customer design uploads (written by Cloud Functions only) — admins can view
+    match /designs/{orderId}/{file} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Product & gallery photos: public read, admin upload (images under 5 MB)
     match /{folder}/{file} {
       allow read: if folder in ['products', 'gallery'];
