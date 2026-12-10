@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import {
-  flagTexture, sareeTexture, mufflerTexture, bannerTexture, stickerTexture, printTexture, badgeTexture,
+  flagTexture, luxeFlagTexture, sareeTexture, mufflerTexture, bannerTexture, stickerTexture, printTexture, badgeTexture,
 } from './textures'
 
 /* ───────────── Cloth: a plane whose vertices wave in the wind ─────────────
@@ -40,13 +40,15 @@ export function Cloth({ width = 3, height = 2, seg = [48, 32], map, color = '#ff
   )
 }
 
+/** color may also be a premium variant: 'ivory' | 'onyx' | 'champagne' (used by the site's 3D scene). */
 export function Flag({ color = '#FF6B00', design, scale = 1, ...props }) {
-  const map = useMemo(() => flagTexture(color, design), [color, design])
+  const luxe = ['ivory', 'onyx', 'champagne'].includes(color)
+  const map = useMemo(() => (luxe ? luxeFlagTexture(color) : flagTexture(color, design)), [color, design, luxe])
   return (
     <group scale={scale} {...props}>
       <mesh position={[-1.55, -0.55, 0]} castShadow>
         <cylinderGeometry args={[0.035, 0.045, 3.4, 16]} />
-        <meshStandardMaterial color="#d9d9d9" metalness={0.9} roughness={0.25} />
+        <meshStandardMaterial color={luxe ? '#C9A24A' : '#d9d9d9'} metalness={0.95} roughness={0.22} />
       </mesh>
       <mesh position={[-1.55, 1.2, 0]}>
         <sphereGeometry args={[0.08, 16, 16]} />

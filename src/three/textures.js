@@ -192,8 +192,8 @@ export function stickerTexture(color = '#FF6B00', design) {
 export function printTexture(color = '#FF6B00', design) {
   return make('print' + color + dkey(design), 512, 512, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h)
-    const fg = design?.textColor || (isLight(color) ? '#FF6B00' : '#FFFFFF')
-    mark(ctx, w / 2, h * 0.4, 150, design, '#F2BF3C', isLight(color) ? 'rgba(255,107,0,.15)' : 'rgba(0,0,0,.18)')
+    const fg = design?.textColor || (isLight(color) ? '#8A6A22' : '#E9CF85')
+    mark(ctx, w / 2, h * 0.4, 150, design, '#C9A24A', isLight(color) ? 'rgba(154,123,47,.10)' : 'rgba(0,0,0,.18)')
     centerText(ctx, label(design, 'SATISH ART'), w / 2, h * 0.84, w * 0.95, 70, fg)
   })
 }
@@ -248,5 +248,52 @@ export function imageFromDataUrl(src) {
     i.onload = () => resolve(i)
     i.onerror = () => resolve(null)
     i.src = src
+  })
+}
+
+/* ── Premium brand flags for the 3D scene (no party colours) ──
+   variant: 'ivory' | 'onyx' | 'champagne' */
+const LUXE = {
+  ivory: { a: '#F7F1E6', b: '#E9DFCB', ink: '#9A7B2F', sub: '#8A7A5C' },
+  onyx: { a: '#1E1E21', b: '#0E0E10', ink: '#D9B866', sub: '#A89A7A' },
+  champagne: { a: '#E6CF9A', b: '#C9A65A', ink: '#2A2218', sub: '#4A3D28' },
+}
+export function luxeFlagTexture(variant = 'onyx') {
+  const c = LUXE[variant] || LUXE.onyx
+  return make('luxe' + variant, 1024, 640, (ctx, w, h) => {
+    // silk base with soft diagonal sheen
+    const g = ctx.createLinearGradient(0, 0, w, h)
+    g.addColorStop(0, c.a); g.addColorStop(1, c.b)
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
+    const sheen = ctx.createLinearGradient(0, 0, w, 0)
+    sheen.addColorStop(0, 'rgba(255,255,255,0)'); sheen.addColorStop(0.45, 'rgba(255,255,255,0.10)'); sheen.addColorStop(0.55, 'rgba(255,255,255,0)')
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h)
+    // fine double gold border
+    const gold = ctx.createLinearGradient(0, 0, w, h)
+    gold.addColorStop(0, '#F3DE9A'); gold.addColorStop(0.5, '#B8903A'); gold.addColorStop(1, '#E9CF85')
+    ctx.strokeStyle = gold
+    ctx.lineWidth = 6; ctx.strokeRect(34, 34, w - 68, h - 68)
+    ctx.lineWidth = 2; ctx.strokeRect(50, 50, w - 100, h - 100)
+    // monogram roundel
+    ctx.save(); ctx.translate(w / 2, h * 0.38)
+    ctx.lineWidth = 4; ctx.strokeStyle = gold
+    ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.stroke()
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 80, 0, Math.PI * 2); ctx.stroke()
+    ctx.fillStyle = gold
+    ctx.font = '700 96px "Cormorant Garamond", Georgia, serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText('SA', 0, 6)
+    ctx.restore()
+    // wordmark
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillStyle = c.ink
+    ctx.font = '700 84px "Cormorant Garamond", Georgia, serif'
+    ctx.letterSpacing = '12px'
+    ctx.fillText('SATISH ART', w / 2, h * 0.72)
+    ctx.fillStyle = c.sub
+    ctx.font = '600 26px "DM Sans", Arial, sans-serif'
+    ctx.letterSpacing = '10px'
+    ctx.fillText('EST. 1991 · KEDGAON', w / 2, h * 0.83)
+    ctx.letterSpacing = '0px'
   })
 }

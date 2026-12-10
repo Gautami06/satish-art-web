@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, Float, Sparkles, PerformanceMonitor } from '@react-three/drei'
+import { Environment, Lightformer, Float, Sparkles, PerformanceMonitor, useTexture } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { Flag, Cap, Badge, Sticker, TShirt } from './models'
-import Rally from './Rally'
+import { Cap, Badge, TShirt, Saree, Muffler } from './models'
+import Logo3D from './Logo3D'
 
 // Shared, cheap scroll + pointer state (no React re-renders).
 const input = { scroll: 0, mx: 0, my: 0 }
@@ -21,31 +21,41 @@ if (typeof window !== 'undefined') {
   }, { passive: true })
 }
 
-const COLORS = ['#FF6B00', '#138808', '#FFFFFF', '#F2BF3C', '#1E40AF']
+// Premium palette for the floating products: onyx · ivory · maroon · navy · gold
+const PALETTE = {
+  cap: ['#F4EEE2', '#7A1F30', '#22355E', '#C9A24A'],
+  tshirt: ['#F4EEE2', '#EDE4D3'],
+  saree: ['#7A1F30', '#22355E', '#F4EEE2'],
+  muffler: ['#F4EEE2', '#7A1F30', '#22355E'],
+  badge: ['#D9B866', '#C0C0C4'],
+}
 
 function Floaters({ count }) {
-  // Deterministic layout on a loose helix around the camera path.
+  // The real Satish Art logo is printed on every floating product.
+  const logoTex = useTexture('/img/logo-1024.webp')
+  const brand = useMemo(() => ({ key: 'brand', logo: logoTex.image, text: 'SATISH ART', textColor: '#D9B866' }), [logoTex])
   const items = useMemo(() => {
-    const kinds = ['cap', 'badge', 'sticker', 'flag', 'tshirt', 'badge', 'cap', 'sticker']
+    const kinds = ['cap', 'badge', 'saree', 'muffler', 'tshirt', 'badge', 'cap', 'muffler', 'saree', 'badge', 'tshirt', 'cap']
     return Array.from({ length: count }, (_, i) => {
+      const kind = kinds[i % kinds.length]
       const a = i * 2.39996 // golden angle
       const r = 3.2 + (i % 3) * 1.1
+      const pal = PALETTE[kind]
       return {
-        kind: kinds[i % kinds.length],
+        kind,
         pos: [Math.cos(a) * (r + 1.2), ((i * 1.7) % 6) - 3, -3.5 - (i % 5) * 1.6 + Math.sin(a) * 1.2],
-        rot: [Math.random() * 0.6, a, Math.random() * 0.4],
-        color: COLORS[i % COLORS.length],
-        s: 0.32 + ((i * 7) % 5) * 0.05,
+        rot: [((i * 37) % 10) / 20, a, ((i * 53) % 10) / 25],
+        color: pal[i % pal.length],
+        s: (kind === 'saree' || kind === 'muffler' ? 0.42 : kind === 'badge' ? 0.4 : 0.5) + ((i * 7) % 5) * 0.04,
       }
     })
   }, [count])
 
   return items.map((it, i) => {
-    const C = { cap: Cap, badge: Badge, sticker: Sticker, flag: Flag, tshirt: TShirt }[it.kind]
-    const color = it.kind === 'badge' ? (i % 2 ? '#F2BF3C' : '#D1D5DB') : it.color
+    const C = { cap: Cap, badge: Badge, saree: Saree, muffler: Muffler, tshirt: TShirt }[it.kind]
     return (
-      <Float key={i} speed={1 + (i % 4) * 0.4} rotationIntensity={1.2} floatIntensity={1.6}>
-        <C position={it.pos} rotation={it.rot} scale={it.kind === 'flag' ? it.s * 0.8 : it.s} color={color} />
+      <Float key={i} speed={0.8 + (i % 4) * 0.3} rotationIntensity={0.9} floatIntensity={1.4}>
+        <C position={it.pos} rotation={it.rot} scale={it.s} color={it.color} design={brand} />
       </Float>
     )
   })
@@ -57,40 +67,35 @@ function Rig({ reduced }) {
   const world = useRef()
   const hero = useRef()
   const ready = useRef(false)
-  const { camera, size, scene } = useThree()
+  const { camera, size } = useThree()
   const mobile = size.width < 768
   useFrame((state, dt) => {
     if (!ready.current) { ready.current = true; window.dispatchEvent(new Event('sa:scene-ready')) }
     const p = input.scroll
-    const end = smooth(0.72, 1, p) // last part of the page: dive down to the rally
     const k = reduced ? 1 : 1 - Math.pow(0.002, dt) // frame-rate independent damping
-    const tx = Math.sin(p * Math.PI * 2) * 1.2 * (1 - end) + input.mx * 0.4
-    const ty = 0.2 - p * 1.5 - end * 1.2 - input.my * 0.25
+    const tx = Math.sin(p * Math.PI * 2) * 1.2 + input.mx * 0.4
+    const ty = 0.2 - p * 1.5 - input.my * 0.25
     const tz = (mobile ? 9.5 : 8) - p * 1.2
     camera.position.x += (tx - camera.position.x) * k
     camera.position.y += (ty - camera.position.y) * k
     camera.position.z += (tz - camera.position.z) * k
-    camera.lookAt(0, -p * 1.5 - end * 2.6, -4)
-    if (scene.fog) scene.fog.far = 22 + end * 14
-    if (world.current) {
-      world.current.rotation.y += ((p * Math.PI * 1.2) - world.current.rotation.y) * k
-      world.current.position.y = end * 4 // floaters drift up out of the way
-    }
+    camera.lookAt(0, -p * 1.5, -4)
+    if (world.current) world.current.rotation.y += ((p * Math.PI * 1.2) - world.current.rotation.y) * k
     if (hero.current) {
+      // the 3D logo drifts back and up as you leave the top of the page
       const hp = Math.min(1, p * 4)
-      hero.current.position.set(mobile ? 0.5 : 3.1 + hp * 3, (mobile ? 2.7 : 0.6) + hp * 7, -hp * 10)
+      hero.current.position.set(mobile ? 0 : 3.2 + hp * 3, (mobile ? 2.05 : 0.1) + hp * 7, -hp * 10)
       hero.current.visible = hp < 0.999
     }
   })
   return (
     <>
       <group ref={hero}>
-        <Flag scale={mobile ? 0.5 : 1.25} rotation={[0, -0.35, 0]} color="#FF6B00" />
+        <Logo3D mouse={input} scale={mobile ? 0.44 : 0.78} />
       </group>
       <group ref={world}>
-        <Floaters count={mobile ? 8 : 16} />
+        <Floaters count={mobile ? 8 : 14} />
       </group>
-      <Rally count={mobile ? 90 : 240} position={[0, -7.2, -3]} />
     </>
   )
 }
@@ -117,16 +122,16 @@ export default function BackgroundScene({ dim = '' }) {
       >
         <PerformanceMonitor onDecline={() => { setDpr(1); setFx(false) }} onIncline={() => setDpr(1.5)} />
         <fog attach="fog" args={['#07140b', 9, 22]} />
-        <ambientLight intensity={0.35} />
+        <ambientLight intensity={0.55} />
         <directionalLight position={[5, 6, 4]} intensity={2.2} color="#fff2e0" />
-        <pointLight position={[-6, -2, 2]} intensity={40} color="#FF6B00" distance={18} />
-        <pointLight position={[6, 3, -4]} intensity={25} color="#F2BF3C" distance={16} />
+        <pointLight position={[-6, -2, 2]} intensity={30} color="#E8C27A" distance={18} />
+        <pointLight position={[6, 3, -4]} intensity={22} color="#FFF1D6" distance={16} />
         <Suspense fallback={null}>
           <Rig reduced={reduced} />
-          <Sparkles count={140} scale={[16, 14, 12]} position={[0, -2, 0]} size={2.4} speed={0.35} color="#FFD36B" opacity={0.8} />
+          <Sparkles count={90} scale={[16, 12, 10]} position={[0, -1, 0]} size={2} speed={0.25} color="#E9CF85" opacity={0.6} />
           <Environment resolution={128}>
             <Lightformer form="rect" intensity={3} position={[0, 5, -6]} scale={[10, 2, 1]} color="#ffffff" />
-            <Lightformer form="ring" intensity={4} position={[-5, 1, 2]} scale={3} color="#FF6B00" />
+            <Lightformer form="ring" intensity={4} position={[-5, 1, 2]} scale={3} color="#E8C27A" />
             <Lightformer form="rect" intensity={2} position={[5, -1, 3]} scale={[4, 4, 1]} color="#F2BF3C" />
           </Environment>
         </Suspense>

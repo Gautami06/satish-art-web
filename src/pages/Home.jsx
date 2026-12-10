@@ -193,9 +193,6 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
-      <section className="rally-space" aria-hidden="true">
-        <Reveal><p>{t('cta.rally')}</p></Reveal>
-      </section>
     </>
   )
 }
