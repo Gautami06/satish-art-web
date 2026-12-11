@@ -72,11 +72,9 @@ export async function listProducts({ includeInactive = false } = {}) {
     await sleep(150)
     return demoLoad().products.filter((p) => includeInactive || p.active).sort((a, b) => a.order - b.order)
   }
-  const q = includeInactive
-    ? query(collection(db, 'products'), orderBy('order'))
-    : query(collection(db, 'products'), where('active', '==', true), orderBy('order'))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  // Single-field ordering only, so no composite index has to be created in the Firebase console.
+  const snap = await getDocs(query(collection(db, 'products'), orderBy('order')))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => includeInactive || p.active)
 }
 
 export async function getProduct(id) {
