@@ -4,21 +4,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Roles live in admins/{uid}: role "owner" (full access) or "staff" (orders + enquiries). active:false = blocked.
+    function me() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data; }
     function isAdmin() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && me().get('active', true) != false;
     }
+    function isOwner() { return isAdmin() && me().role == 'owner'; }
     function d() { return request.resource.data; }
     function str(v, max) { return v is string && v.size() <= max; }
     function phoneOk(p) { return p is string && p.matches('^[0-9]{10}$'); }
 
     // ── Catalogue: public read, admin write ──
-    match /products/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /gallery/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+      // staff confirming/cancelling orders may adjust stock only
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']);
+    }
+    match /gallery/{id}  { allow read: if true; allow write: if isOwner(); }
 
     // ── Settings: "public" (UPI ID for checkout) readable by all; "business" (GSTIN, bank) admins only ──
-    match /settings/public   { allow read: if true; allow write: if isAdmin(); }
-    match /settings/business { allow read, write: if isAdmin(); }
+    match /settings/public   { allow read: if true; allow write: if isOwner(); }
+    match /settings/business { allow read: if isAdmin(); allow write: if isOwner(); }
     match /counters/{id}     { allow read, write: if isAdmin(); }
 
     // ── Quote requests ──
@@ -26,7 +35,8 @@ service cloud.firestore {
       allow create: if d().keys().hasOnly(['name', 'phone', 'email', 'product', 'quantity', 'message', 'lang', 'status', 'createdAt'])
         && str(d().name, 80) && d().name.size() >= 2 && phoneOk(d().phone)
         && str(d().message, 1500) && d().status == 'new' && d().createdAt == request.time;
-      allow read, update, delete: if isAdmin();
+      allow read, update: if isAdmin();
+      allow delete: if isOwner();
     }
 
     // ── Orders: doc id = order number. Customers may create, and later add a UPI transaction ID (UTR) once. ──
@@ -43,7 +53,8 @@ service cloud.firestore {
         || (resource.data.status == 'pending_payment' && !('utr' in resource.data)
             && d().diff(resource.data).affectedKeys().hasOnly(['utr', 'utrAt'])
             && d().utr is string && d().utr.matches('^[A-Za-z0-9]{6,30}$') && d().utrAt == request.time);
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow delete: if isOwner();
     }
 
     // ── Public order tracking: id = "<orderNo>-<10-digit phone>". Can be fetched by exact id only, never listed. ──
@@ -55,7 +66,7 @@ service cloud.firestore {
         && d().status in ['pending_payment', 'placed'] && d().createdAt == request.time;
       allow update: if isAdmin()
         || (d().diff(resource.data).affectedKeys().hasOnly(['utrSubmitted']) && d().utrSubmitted == true);
-      allow delete: if isAdmin();
+      allow delete: if isOwner();
     }
 
     // ── Customer designs (logo / photo / 3D mockup), stored as small compressed images ──
@@ -65,13 +76,19 @@ service cloud.firestore {
         && (d().photo == null || str(d().photo, 700000))
         && (d().mockup == null || str(d().mockup, 300000))
         && d().createdAt == request.time;
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow delete: if isOwner();
     }
 
-    // ── Admins: add yourself from the Firebase console ──
+    // ── Team: the OWNER document is created once in the Firebase console (role "owner").
+    //    The owner adds/blocks STAFF from the admin panel; nobody can make themselves owner.
     match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow create: if isOwner() && d().role == 'staff' && d().active == true
+        && d().keys().hasOnly(['role', 'name', 'email', 'phone', 'active', 'createdAt', 'createdBy']);
+      allow update: if isOwner() && resource.data.role == 'staff' && d().role == 'staff'
+        && d().diff(resource.data).affectedKeys().hasOnly(['active', 'name', 'phone', 'updatedAt']);
+      allow delete: if isOwner() && resource.data.role == 'staff';
     }
 
     match /{document=**} { allow read, write: if false; }

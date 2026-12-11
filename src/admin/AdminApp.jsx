@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, Link } from 'react-router-dom'
+import { NavLink, Route, Routes, Link, Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { watchAdmin, adminLogin, adminLogout, resetPassword, watchNewOrders } from '../lib/api'
 import { isDemo } from '../lib/firebase'
@@ -9,6 +9,7 @@ import AdminGallery from './AdminGallery'
 import AdminEnquiries from './AdminEnquiries'
 import AdminOrders from './AdminOrders'
 import AdminSettings from './AdminSettings'
+import AdminStaff from './AdminStaff'
 import '../admin.css'
 import { asset } from '../lib/asset'
 
@@ -26,7 +27,7 @@ function Login() {
       <form className="a-card" onSubmit={submit}>
         <img src={asset('/img/logo.webp')} alt="" width="56" height="56" />
         <h1>Satish Art Admin</h1>
-        {isDemo && <p className="a-note">Demo mode: any email/password works.</p>}
+        {isDemo && <p className="a-note">Demo mode: any email/password logs in as the <b>owner</b>. Staff added under Admin → Staff log in with their email.</p>}
         <label>Email<input type="email" required={!isDemo} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>
         <label>Password<input type="password" required={!isDemo} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label>
         <button className="a-btn a-btn--primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
@@ -63,16 +64,21 @@ export default function AdminApp() {
     return (
       <div className="a-center">
         <div className="a-card">
-          <h2>Not an admin</h2>
-          <p>Signed in as {s.user.email}, but this account is not in the <code>admins</code> collection.</p>
-          <p className="a-note">Firestore → create document <code>admins/{s.user.uid}</code> (any field, e.g. role: "owner").</p>
+          <h2>No access</h2>
+          <p>Signed in as {s.user.email}, but this account has no access (not added, or blocked by the owner).</p>
+          <p className="a-note">Owner setup: Firestore → create document <code>admins/{s.user.uid}</code> with field <code>role</code> = <code>owner</code>. Staff: ask the owner to add you.</p>
           <button className="a-btn" onClick={adminLogout}>Sign out</button>
         </div>
       </div>
     )
   }
 
-  const links = [['', 'Dashboard', '📊'], ['orders', 'Orders', '📦'], ['enquiries', 'Enquiries', '✉️'], ['products', 'Products', '🧢'], ['gallery', 'Gallery', '🖼️'], ['settings', 'Settings', '⚙️']]
+  const owner = s.role === 'owner'
+  const links = [
+    ['', 'Dashboard', '📊', true], ['orders', 'Orders', '📦', true], ['enquiries', 'Enquiries', '✉️', true],
+    ['products', 'Products', '🧢', owner], ['gallery', 'Gallery', '🖼️', owner], ['staff', 'Staff', '👥', owner], ['settings', 'Settings', '⚙️', owner],
+  ].filter((l) => l[3])
+  const ownerOnly = (el) => (owner ? el : <Navigate to="/admin" replace />)
   return (
     <div className="a-shell">
       <aside className={`a-side ${menu ? 'open' : ''}`}>
@@ -82,7 +88,9 @@ export default function AdminApp() {
         </nav>
         <div className="a-side__foot">
           <a href={asset('/')} target="_blank" rel="noopener">↗ View website</a>
+          <span className="a-who"><b>{s.name}</b><span className={`a-role a-role--${s.role}`}>{owner ? 'Owner' : 'Staff'}</span></span>
           <span className="a-muted">{s.user.email}</span>
+          {!isDemo && <button className="a-link a-link--left" onClick={async () => { await resetPassword(s.user.email); toast.success('Password-change email sent to ' + s.user.email) }}>Change my password</button>}
           <button className="a-btn a-btn--sm" onClick={adminLogout}>Sign out</button>
         </div>
       </aside>
@@ -93,12 +101,14 @@ export default function AdminApp() {
         </header>
         <div className="a-content">
           <Routes>
-            <Route index element={<Dashboard />} />
-            <Route path="orders" element={<AdminOrders />} />
+            <Route index element={<Dashboard role={s.role} />} />
+            <Route path="orders" element={<AdminOrders role={s.role} />} />
             <Route path="enquiries" element={<AdminEnquiries />} />
-            <Route path="products" element={<AdminProducts />} />
-            <Route path="gallery" element={<AdminGallery />} />
-            <Route path="settings" element={<AdminSettings />} />
+            <Route path="products" element={ownerOnly(<AdminProducts />)} />
+            <Route path="gallery" element={ownerOnly(<AdminGallery />)} />
+            <Route path="staff" element={ownerOnly(<AdminStaff />)} />
+            <Route path="settings" element={ownerOnly(<AdminSettings />)} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </div>
       </div>

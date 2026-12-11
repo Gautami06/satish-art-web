@@ -4,7 +4,7 @@ import { getAuth } from 'firebase/auth'
 
 const env = import.meta.env
 
-const config = {
+export const config = {
   apiKey: env.VITE_FIREBASE_API_KEY,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: env.VITE_FIREBASE_PROJECT_ID,

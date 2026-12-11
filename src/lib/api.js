@@ -205,26 +205,35 @@ export async function getPublicSettings() {
 }
 
 /* ───────────────────────── admin: auth ───────────────────────── */
+/* Roles: "owner" = full access (one shop owner, created in the Firebase console);
+   "staff" = orders + enquiries only (the owner adds staff from Admin → Staff). Stored in admins/{uid}. */
+const DEMO_STAFF_KEY = 'sa_demo_staff'
+const demoStaff = () => { try { return JSON.parse(localStorage.getItem(DEMO_STAFF_KEY)) || [] } catch { return [] } }
+
 export function watchAdmin(cb) {
   if (isDemo) {
-    const u = sessionStorage.getItem('sa_demo_admin')
-    cb(u ? { user: { email: u }, isAdmin: true } : { user: null, isAdmin: false })
+    const raw = sessionStorage.getItem('sa_demo_admin')
+    if (!raw) { cb({ user: null, isAdmin: false }); return () => {} }
+    const email = raw.toLowerCase()
+    const st = demoStaff().find((x) => x.email === email && x.active !== false)
+    cb({ user: { email, uid: st?.uid || 'demo-owner' }, isAdmin: true, role: st ? 'staff' : 'owner', name: st?.name || 'Owner' })
     return () => {}
   }
   return onAuthStateChanged(auth, async (user) => {
     if (!user) return cb({ user: null, isAdmin: false })
-    let ok = false
-    try { ok = (await getDoc(doc(db, 'admins', user.uid))).exists() } catch { ok = false }
-    cb({ user, isAdmin: ok })
+    let rec = null
+    try { const s = await getDoc(doc(db, 'admins', user.uid)); rec = s.exists() ? s.data() : null } catch { rec = null }
+    const active = rec && rec.active !== false
+    cb({ user, isAdmin: !!active, role: active ? (rec.role === 'staff' ? 'staff' : 'owner') : null, name: rec?.name || user.email })
   })
 }
 export async function adminLogin(email, password) {
   if (isDemo) {
-    sessionStorage.setItem('sa_demo_admin', email || 'demo@admin')
+    sessionStorage.setItem('sa_demo_admin', (email || 'owner@demo').trim())
     location.reload()
     return
   }
-  await signInWithEmailAndPassword(auth, email, password)
+  await signInWithEmailAndPassword(auth, email.trim(), password)
 }
 export async function adminLogout() {
   if (isDemo) { sessionStorage.removeItem('sa_demo_admin'); location.reload(); return }
@@ -232,7 +241,62 @@ export async function adminLogout() {
 }
 export async function resetPassword(email) {
   if (isDemo) return
-  await sendPasswordResetEmail(auth, email)
+  await sendPasswordResetEmail(auth, email.trim())
+}
+
+/** Owner: list staff accounts. */
+export async function listStaff() {
+  if (isDemo) return demoStaff()
+  const snap = await getDocs(query(collection(db, 'admins'), where('role', '==', 'staff')))
+  return snap.docs.map((d) => normalize({ uid: d.id, ...d.data() }))
+}
+
+/**
+ * Owner: create a staff login (email + password) without signing the owner out.
+ * Uses a second, temporary Firebase app instance — works on the free plan, no server code.
+ */
+export async function addStaff({ name, email, password, phone }) {
+  const em = email.trim().toLowerCase()
+  if (isDemo) {
+    const list = demoStaff()
+    if (list.some((x) => x.email === em)) throw new Error('This email is already staff')
+    list.push({ uid: 'demo-' + uid(), name, email: em, phone, role: 'staff', active: true, createdAt: new Date().toISOString() })
+    localStorage.setItem(DEMO_STAFF_KEY, JSON.stringify(list))
+    return
+  }
+  const { initializeApp, deleteApp } = await import('firebase/app')
+  const { getAuth: getAuth2, createUserWithEmailAndPassword, signOut: signOut2 } = await import('firebase/auth')
+  const { config } = await import('./firebase')
+  const tmp = initializeApp(config, 'staff-' + Date.now())
+  try {
+    const cred = await createUserWithEmailAndPassword(getAuth2(tmp), em, password)
+    await setDoc(doc(db, 'admins', cred.user.uid), {
+      role: 'staff', name: name.trim(), email: em, phone: phone || '', active: true,
+      createdAt: serverTimestamp(), createdBy: auth.currentUser?.email || '',
+    })
+    await signOut2(getAuth2(tmp))
+  } catch (e) {
+    if (e.code === 'auth/email-already-in-use') throw new Error('This email already has a login. Use another email, or re-enable the old staff entry.')
+    if (e.code === 'auth/weak-password') throw new Error('Password must be at least 6 characters')
+    throw e
+  } finally {
+    await deleteApp(tmp).catch(() => {})
+  }
+}
+
+/** Owner: turn a staff login on/off (off = can no longer open the admin panel). */
+export async function setStaffActive(staffUid, active) {
+  if (isDemo) {
+    const list = demoStaff().map((x) => (x.uid === staffUid ? { ...x, active } : x))
+    localStorage.setItem(DEMO_STAFF_KEY, JSON.stringify(list))
+    return
+  }
+  await updateDoc(doc(db, 'admins', staffUid), { active, updatedAt: serverTimestamp() })
+}
+
+export function currentAdminEmail() {
+  if (isDemo) return sessionStorage.getItem('sa_demo_admin') || ''
+  return auth?.currentUser?.email || ''
 }
 
 /* ───────────────────────── admin: data ───────────────────────── */
@@ -364,7 +428,7 @@ export async function updateOrderStatus(id, status, note = '') {
     const adjust = (sign) => { for (const l of o.items) { const p = s.products.find((x) => x.id === l.id); if (p && typeof p.stock === 'number') p.stock = Math.max(0, p.stock + sign * l.qty) } }
     if (TAKE.includes(status) && !o.stockTaken) { adjust(-1); o.stockTaken = true }
     if (status === 'cancelled' && o.stockTaken) { adjust(+1); o.stockTaken = false }
-    o.status = status; o.history.push({ status, note, at }); demoSave(s); return
+    o.status = status; o.history.push({ status, note, at, by: currentAdminEmail() }); demoSave(s); return
   }
   await runTransaction(db, async (tx) => {
     const ref = doc(db, 'orders', id)
@@ -380,9 +444,9 @@ export async function updateOrderStatus(id, status, note = '') {
       for (const l of o.items) if (tracked.has(l.id)) tx.update(doc(db, 'products', l.id), { stock: increment(sign * l.qty) })
       stockTaken = sign === -1
     }
-    const h = { status, at, note: String(note).slice(0, 200) }
+    const h = { status, at, note: String(note).slice(0, 200), by: currentAdminEmail() }
     tx.update(ref, { status, stockTaken, history: arrayUnion(h), updatedAt: serverTimestamp() })
-    tx.update(doc(db, 'tracking', `${id}-${o.customer.phone}`), { status, history: arrayUnion(status === 'dispatched' ? h : { status, at }) })
+    tx.update(doc(db, 'tracking', `${id}-${o.customer.phone}`), { status, history: arrayUnion(status === 'dispatched' ? { status, at, note: h.note } : { status, at }) })
   })
 }
 

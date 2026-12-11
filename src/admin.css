@@ -114,3 +114,9 @@
 @media (max-width: 1000px) { .a-charts { grid-template-columns: 1fr; } }
 .a-tag--bad { background: #fee2e2; color: #991b1b; }
 .a-note--bad { border-color: #fca5a5; background: #fef2f2; color: #991b1b; margin-top: 8px; }
+.a-who { display: flex; align-items: center; gap: 8px; color: #e5e7eb; }
+.a-role { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.06em; }
+.a-role--owner { background: #c9a24a; color: #17130a; }
+.a-role--staff { background: #374151; color: #e5e7eb; }
+.a-link--left { text-align: left; color: #9ca3af; padding: 0; }
+.a-share pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e3dc; border-radius: 10px; padding: 12px; font-size: 0.85rem; margin: 10px 0; font-family: var(--sans); }

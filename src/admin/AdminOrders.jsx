@@ -65,7 +65,7 @@ function DesignThumbs({ design }) {
   )
 }
 
-export default function AdminOrders() {
+export default function AdminOrders({ role = 'owner' }) {
   const [items, setItems] = useState(null)
   const [open, setOpen] = useState(null)
   const [filter, setFilter] = useState('active')
@@ -115,7 +115,7 @@ export default function AdminOrders() {
         <h1 className="a-h1">Orders</h1>
         <div className="a-row a-wrap">
           <input className="a-search" placeholder="Search order no, name, phone, city…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button className="a-btn a-btn--sm" onClick={() => ordersToCsv(shown)} disabled={!shown.length}>⬇ Export CSV</button>
+          {role === 'owner' && <button className="a-btn a-btn--sm" onClick={() => ordersToCsv(shown)} disabled={!shown.length}>⬇ Export CSV</button>}
         </div>
       </div>
       <div className="a-seg mb">{['active', 'all', ...ORDER_STATUSES].map((s) => <button key={s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>{s.replace('_', ' ')}</button>)}</div>
@@ -184,7 +184,7 @@ export default function AdminOrders() {
                             <div className="a-note a-note--bad">⚠ Order total {money(o.total)} does not match today's prices ({money(priceCheck(o))}). Confirm the amount with the customer.</div>
                           )}
                           <h4>History</h4>
-                          <ul className="a-hist">{o.history?.map((h, i) => <li key={i}>{h.status.replace('_', ' ')}: {new Date(h.at?._seconds ? h.at._seconds * 1000 : h.at?.seconds ? h.at.seconds * 1000 : h.at).toLocaleString('en-IN')} {h.note && `· ${h.note}`}</li>)}</ul>
+                          <ul className="a-hist">{o.history?.map((h, i) => <li key={i}>{h.status.replace('_', ' ')}: {new Date(h.at?._seconds ? h.at._seconds * 1000 : h.at?.seconds ? h.at.seconds * 1000 : h.at).toLocaleString('en-IN')} {h.note && `· ${h.note}`} {h.by && <span className="a-muted">· by {h.by}</span>}</li>)}</ul>
                         </div>
                       </div>
                     </td></tr>

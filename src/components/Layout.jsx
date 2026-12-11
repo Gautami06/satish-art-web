@@ -137,6 +137,7 @@ export default function Layout() {
           <nav className="footer__legal">
             {['privacy', 'terms', 'refund', 'shipping'].map((k) => <Link key={k} to={`/policy/${k}`}>{t(`policy.${k}`)}</Link>)}
             {installEvt && <button type="button" onClick={install}>⬇ {t('common.install')}</button>}
+            <Link to="/admin">{t('common.staff_login')}</Link>
           </nav>
           <span>© {new Date().getFullYear()} Satish Art. {t('footer.rights')}</span>
         </div>
