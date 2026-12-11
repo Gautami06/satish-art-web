@@ -33,7 +33,7 @@ export default function App() {
     <BrowserRouter basename={BASE.replace(/\/$/, '') || undefined}>
       <CatalogProvider>
         <CartProvider>
-          <Toaster position="bottom-center" toastOptions={{ style: { background: '#0f2a17', color: '#fff', border: '1px solid rgba(255,255,255,.12)' } }} />
+          <Toaster position="bottom-center" toastOptions={{ style: { background: '#15171c', color: '#fff', border: '1px solid rgba(233,210,154,.25)' } }} />
           <Suspense fallback={<div className="page sec"><Spinner /></div>}>
             <Routes>
               <Route path="/admin/*" element={<AdminApp />} />

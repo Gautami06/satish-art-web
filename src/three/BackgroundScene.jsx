@@ -64,7 +64,7 @@ function Floaters({ count }) {
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-function Rig({ reduced }) {
+function Rig({ reduced, showLogo }) {
   const world = useRef()
   const hero = useRef()
   const ready = useRef(false)
@@ -86,7 +86,7 @@ function Rig({ reduced }) {
       // the 3D logo drifts back and up as you leave the top of the page
       const hp = Math.min(1, p * 4)
       hero.current.position.set(mobile ? 0 : 3.2 + hp * 3, (mobile ? 2.05 : 0.1) + hp * 7, -hp * 10)
-      hero.current.visible = hp < 0.999
+      hero.current.visible = showLogo && hp < 0.999
     }
   })
   return (
@@ -122,13 +122,13 @@ export default function BackgroundScene({ dim = '' }) {
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }}
       >
         <PerformanceMonitor onDecline={() => { setDpr(1); setFx(false) }} onIncline={() => setDpr(1.5)} />
-        <fog attach="fog" args={['#07140b', 9, 22]} />
+        <fog attach="fog" args={['#0b0c0f', 9, 22]} />
         <ambientLight intensity={0.55} />
         <directionalLight position={[5, 6, 4]} intensity={2.2} color="#fff2e0" />
         <pointLight position={[-6, -2, 2]} intensity={30} color="#E8C27A" distance={18} />
         <pointLight position={[6, 3, -4]} intensity={22} color="#FFF1D6" distance={16} />
         <Suspense fallback={null}>
-          <Rig reduced={reduced} />
+          <Rig reduced={reduced} showLogo={dim !== 'strong'} />
           <Sparkles count={90} scale={[16, 12, 10]} position={[0, -1, 0]} size={2} speed={0.25} color="#E9CF85" opacity={0.6} />
           <Environment resolution={128}>
             <Lightformer form="rect" intensity={3} position={[0, 5, -6]} scale={[10, 2, 1]} color="#ffffff" />

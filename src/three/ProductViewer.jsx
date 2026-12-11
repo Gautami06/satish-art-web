@@ -32,7 +32,7 @@ export default function ProductViewer({ model, color, design, captureRef, autoRo
             cv.width = Math.round(src.width * s)
             cv.height = Math.round(src.height * s)
             const ctx = cv.getContext('2d')
-            ctx.fillStyle = '#0c2214'
+            ctx.fillStyle = '#15171c'
             ctx.fillRect(0, 0, cv.width, cv.height)
             ctx.drawImage(src, 0, 0, cv.width, cv.height)
             return cv.toDataURL('image/jpeg', 0.82)

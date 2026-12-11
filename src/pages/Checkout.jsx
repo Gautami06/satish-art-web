@@ -14,7 +14,7 @@ import { usePageTitle } from '../lib/seo'
 async function celebrate() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const { default: confetti } = await import('canvas-confetti')
-  const colors = ['#FF6B00', '#F2BF3C', '#FFFFFF', '#138808']
+  const colors = ['#C9A24A', '#E9D29A', '#FFFFFF', '#7A1F30']
   confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors })
   setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0 }, colors }), 250)
   setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1 }, colors }), 400)
@@ -32,7 +32,7 @@ function UpiPay({ order, upi }) {
   const link = `upi://pay?pa=${encodeURIComponent(upi.upiId)}&pn=${encodeURIComponent(upi.payeeName || 'Satish Art')}&am=${order.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(order.orderNo)}`
 
   useEffect(() => {
-    import('qrcode').then(({ default: QR }) => QR.toDataURL(link, { width: 280, margin: 1, color: { dark: '#0a1a0f', light: '#ffffff' } })).then(setQr).catch(() => {})
+    import('qrcode').then(({ default: QR }) => QR.toDataURL(link, { width: 280, margin: 1, color: { dark: '#111318', light: '#ffffff' } })).then(setQr).catch(() => {})
   }, [link])
 
   const submit = async (e) => {

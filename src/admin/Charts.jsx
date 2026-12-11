@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { money } from '../lib/api'
 
-const INK = '#e0620a' // validated: contrast ≥ 3:1 on white, inside lightness/chroma band
+const INK = '#9a7b2f' // validated: contrast ≥ 3:1 on white, inside lightness/chroma band (brand gold)
 const GRID = '#ece8e1'
 const TEXT = '#6b7280'
 

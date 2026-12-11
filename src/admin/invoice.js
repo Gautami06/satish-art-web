@@ -41,10 +41,10 @@ export async function downloadInvoice(order, settings) {
   const W = docPdf.internal.pageSize.getWidth()
   const M = 40
   const intra = isIntraState(order, settings)
-  const saffron = [255, 107, 0]
+  const saffron = [201, 162, 74]
 
   // Header band
-  docPdf.setFillColor(12, 34, 20)
+  docPdf.setFillColor(17, 19, 24)
   docPdf.rect(0, 0, W, 86, 'F')
   try {
     const logo = await fetch(asset('/img/logo.jpg')).then((r) => r.blob()).then((b) => new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) }))
@@ -106,7 +106,7 @@ export async function downloadInvoice(order, settings) {
   autoTable(docPdf, {
     startY: y, head, body, theme: 'grid', margin: { left: M, right: M },
     styles: { fontSize: 8.5, cellPadding: 5, lineColor: [230, 226, 220], lineWidth: 0.5, textColor: [17, 24, 39] },
-    headStyles: { fillColor: [255, 107, 0], textColor: 255, fontStyle: 'bold' },
+    headStyles: { fillColor: [17, 19, 24], textColor: [233, 210, 154], fontStyle: 'bold' },
     columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: intra ? 130 : 170 }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' } },
   })
   y = docPdf.lastAutoTable.finalY + 16
