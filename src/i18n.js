@@ -94,7 +94,7 @@ const en = {
   footer: { desc: 'Premium election and promotional materials for campaigns across Maharashtra. Trusted since 1991.', quick: 'Quick links', contact: 'Contact', rights: 'All rights reserved.' },
   common: {
     loading: 'Loading…', back: 'Back', demo: 'Demo mode — sample data saved only in this browser. Connect Firebase (free) to go live.',
-    call_now: 'Call now', whatsapp_us: 'WhatsApp us', lang: 'Language', install: 'Install app', staff_login: 'Staff login',
+    call_now: 'Call now', whatsapp_us: 'WhatsApp us', lang: 'Language', install: 'Install app', staff_login: 'Owner / Staff login',
   },
 }
 
@@ -191,7 +191,7 @@ const mr = {
   footer: { desc: 'महाराष्ट्रभरातील प्रचारासाठी दर्जेदार निवडणूक व प्रचार साहित्य. १९९१ पासून विश्वासार्ह.', quick: 'महत्त्वाच्या लिंक', contact: 'संपर्क', rights: 'सर्व हक्क राखीव.' },
   common: {
     loading: 'लोड होत आहे…', back: 'मागे', demo: 'डेमो मोड — नमुना माहिती, नमुना पेमेंट. लाइव्ह करण्यासाठी Firebase जोडा.',
-    call_now: 'आत्ता फोन करा', whatsapp_us: 'WhatsApp करा', lang: 'भाषा', install: 'ॲप इन्स्टॉल करा', staff_login: 'कर्मचारी लॉगिन',
+    call_now: 'आत्ता फोन करा', whatsapp_us: 'WhatsApp करा', lang: 'भाषा', install: 'ॲप इन्स्टॉल करा', staff_login: 'मालक / कर्मचारी लॉगिन',
   },
 }
 
@@ -288,7 +288,7 @@ const hi = {
   footer: { desc: 'पूरे महाराष्ट्र के प्रचार के लिए प्रीमियम चुनाव और प्रचार सामग्री। 1991 से भरोसेमंद।', quick: 'मुख्य लिंक', contact: 'संपर्क', rights: 'सर्वाधिकार सुरक्षित।' },
   common: {
     loading: 'लोड हो रहा है…', back: 'वापस', demo: 'डेमो मोड — नमूना डेटा, नमूना भुगतान। लाइव करने के लिए Firebase जोड़ें।',
-    call_now: 'अभी कॉल करें', whatsapp_us: 'WhatsApp करें', lang: 'भाषा', install: 'ऐप इंस्टॉल करें', staff_login: 'स्टाफ लॉगिन',
+    call_now: 'अभी कॉल करें', whatsapp_us: 'WhatsApp करें', lang: 'भाषा', install: 'ऐप इंस्टॉल करें', staff_login: 'मालिक / स्टाफ लॉगिन',
   },
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, Link, Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { watchAdmin, adminLogin, adminLogout, resetPassword, watchNewOrders } from '../lib/api'
+import { watchAdmin, adminLogin, adminLogout, resetPassword, watchNewOrders, ownerExists, claimOwner } from '../lib/api'
 import { isDemo } from '../lib/firebase'
 import Dashboard from './Dashboard'
 import AdminProducts from './AdminProducts'
@@ -16,22 +16,44 @@ import { asset } from '../lib/asset'
 function Login() {
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
+  const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [hasOwner, setHasOwner] = useState(null)
+  useEffect(() => { ownerExists().then(setHasOwner).catch(() => setHasOwner(true)) }, [])
+
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
-    try { await adminLogin(email, pw) } catch { toast.error('Wrong email or password') } finally { setBusy(false) }
+    try {
+      if (hasOwner === false) {
+        if (name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email) || (!isDemo && pw.length < 6)) throw new Error('Enter your name, a valid email and a password of 6+ characters')
+        await claimOwner({ name, email, password: pw })
+      } else {
+        await adminLogin(email, pw)
+      }
+    } catch (err) {
+      toast.error(hasOwner === false ? err.message : 'Wrong email or password')
+    } finally { setBusy(false) }
   }
+
+  if (hasOwner === null) return <div className="a-center">Loading…</div>
+  const setup = hasOwner === false
   return (
     <div className="a-login">
       <form className="a-card" onSubmit={submit}>
         <img src={asset('/img/logo.webp')} alt="" width="56" height="56" />
-        <h1>Satish Art Admin</h1>
-        {isDemo && <p className="a-note">Demo mode: any email/password logs in as the <b>owner</b>. Staff added under Admin → Staff log in with their email.</p>}
-        <label>Email<input type="email" required={!isDemo} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>
-        <label>Password<input type="password" required={!isDemo} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label>
-        <button className="a-btn a-btn--primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        {!isDemo && (
+        <h1>{setup ? 'Create owner account' : 'Owner / Staff login'}</h1>
+        {setup ? (
+          <p className="a-note"><b>First-time setup.</b> The first account created here becomes the shop <b>owner</b>, with full control. This cannot be changed later. Staff accounts are added by the owner.</p>
+        ) : (
+          <p className="a-muted a-center-text">For the owner and staff of Satish Art. Customers don't need to log in.</p>
+        )}
+        {isDemo && !setup && <p className="a-note">Demo: sign in with the owner email you created, or with a staff email the owner added.</p>}
+        {setup && <label>Your name<input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>}
+        <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>
+        <label>Password<input type="password" required={!isDemo} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={setup ? 'new-password' : 'current-password'} /></label>
+        <button className="a-btn a-btn--primary" disabled={busy}>{busy ? 'Please wait…' : setup ? 'Create owner account' : 'Sign in'}</button>
+        {!isDemo && !setup && (
           <button type="button" className="a-link" onClick={async () => {
             if (!email) return toast.error('Enter your email first')
             await resetPassword(email).catch(() => {})
@@ -66,7 +88,7 @@ export default function AdminApp() {
         <div className="a-card">
           <h2>No access</h2>
           <p>Signed in as {s.user.email}, but this account has no access (not added, or blocked by the owner).</p>
-          <p className="a-note">Owner setup: Firestore → create document <code>admins/{s.user.uid}</code> with field <code>role</code> = <code>owner</code>. Staff: ask the owner to add you.</p>
+          <p className="a-note">Staff: ask the owner to add you (Admin → Staff), then sign in again.</p>
           <button className="a-btn" onClick={adminLogout}>Sign out</button>
         </div>
       </div>

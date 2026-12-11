@@ -76,7 +76,7 @@ sudo npm install -g firebase-tools
 firebase login
 firebase deploy --only firestore
 ```
-6. **Create the owner:** Authentication → Users → **Add user** → copy the UID. Then Firestore → collection `admins` → document ID = that UID → field `role` = `owner`. This is the one owner account and it has full access.
+6. **Create the owner:** open `/admin` on the live site (or click the 👤 **Owner / Staff login** button in the header) and fill in **Create owner account**. The **first account created becomes the permanent owner**. The database rules lock this and it can never be changed. Do it right after going live.
    - **Staff:** the owner adds them from **Admin → Staff** (name, email, password, then "Send on WhatsApp"). Staff can only handle **orders and enquiries**. The owner can block a staff member at any time.
    - **Customers** never log in.
 7. Put the `VITE_FIREBASE_*` values in GitHub → Settings → Secrets → Actions. Add `<username>.github.io` under Firebase → Authentication → Settings → **Authorized domains**. Push, or re-run the workflow.

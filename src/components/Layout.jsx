@@ -87,6 +87,7 @@ export default function Layout() {
           {links.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>
           ))}
+          <Link to="/admin" className="nav__staff">🔐 {t('common.staff_login')}</Link>
           <div className="lang" role="group" aria-label={t('common.lang')}>
             {LANGS.map((l) => (
               <button key={l.code} type="button" className={i18n.language === l.code ? 'on' : ''} onClick={() => i18n.changeLanguage(l.code)}>{l.label}</button>
@@ -97,6 +98,9 @@ export default function Layout() {
           <Link to="/cart" className="cartbtn" aria-label={t('nav.cart')}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6h15l-1.5 9h-12z" /><path d="M6 6 5 2H2" /><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /></svg>
             {count > 0 && <span className="cartbtn__n">{count}</span>}
+          </Link>
+          <Link to="/admin" className="cartbtn" aria-label={t('common.staff_login')} title={t('common.staff_login')}>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
           </Link>
           <Link to="/contact" className="btn btn--sm btn--primary hide-sm">{t('nav.quote')}</Link>
           <button className="burger" type="button" aria-label="Menu" aria-expanded={open} aria-controls="mainnav" onClick={() => setOpen(!open)}>

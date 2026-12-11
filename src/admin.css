@@ -120,3 +120,4 @@
 .a-role--staff { background: #374151; color: #e5e7eb; }
 .a-link--left { text-align: left; color: #9ca3af; padding: 0; }
 .a-share pre { white-space: pre-wrap; background: #faf8f5; border: 1px solid #e7e3dc; border-radius: 10px; padding: 12px; font-size: 0.85rem; margin: 10px 0; font-family: var(--sans); }
+.a-center-text { text-align: center; }

@@ -215,8 +215,11 @@ export function watchAdmin(cb) {
     const raw = sessionStorage.getItem('sa_demo_admin')
     if (!raw) { cb({ user: null, isAdmin: false }); return () => {} }
     const email = raw.toLowerCase()
+    const owner = JSON.parse(localStorage.getItem('sa_demo_owner') || 'null')
     const st = demoStaff().find((x) => x.email === email && x.active !== false)
-    cb({ user: { email, uid: st?.uid || 'demo-owner' }, isAdmin: true, role: st ? 'staff' : 'owner', name: st?.name || 'Owner' })
+    if (owner && owner.email === email) cb({ user: { email, uid: 'demo-owner' }, isAdmin: true, role: 'owner', name: owner.name || 'Owner' })
+    else if (st) cb({ user: { email, uid: st.uid }, isAdmin: true, role: 'staff', name: st.name })
+    else cb({ user: { email, uid: 'demo-x' }, isAdmin: false, role: null })
     return () => {}
   }
   return onAuthStateChanged(auth, async (user) => {
@@ -229,11 +232,52 @@ export function watchAdmin(cb) {
 }
 export async function adminLogin(email, password) {
   if (isDemo) {
-    sessionStorage.setItem('sa_demo_admin', (email || 'owner@demo').trim())
+    sessionStorage.setItem('sa_demo_admin', (email || '').trim().toLowerCase())
     location.reload()
     return
   }
   await signInWithEmailAndPassword(auth, email.trim(), password)
+}
+
+/** Has the shop owner account been created yet? (meta/owner is written exactly once.) */
+export async function ownerExists() {
+  if (isDemo) return !!localStorage.getItem('sa_demo_owner')
+  const s = await getDoc(doc(db, 'meta', 'owner'))
+  return s.exists()
+}
+
+/**
+ * First-time setup: the FIRST person to create an account here becomes the permanent owner.
+ * Database rules allow this only while no owner exists, and the owner record can never be changed.
+ */
+export async function claimOwner({ name, email, password }) {
+  const em = email.trim().toLowerCase()
+  if (isDemo) {
+    if (localStorage.getItem('sa_demo_owner')) throw new Error('Owner already exists')
+    localStorage.setItem('sa_demo_owner', JSON.stringify({ email: em, name: name.trim() }))
+    sessionStorage.setItem('sa_demo_admin', em)
+    location.reload()
+    return
+  }
+  const { createUserWithEmailAndPassword } = await import('firebase/auth')
+  let cred
+  try {
+    cred = await createUserWithEmailAndPassword(auth, em, password)
+  } catch (e) {
+    if (e.code === 'auth/email-already-in-use') cred = await signInWithEmailAndPassword(auth, em, password)
+    else if (e.code === 'auth/weak-password') throw new Error('Password must be at least 6 characters')
+    else throw e
+  }
+  const b = writeBatch(db)
+  b.set(doc(db, 'meta', 'owner'), { uid: cred.user.uid, claimedAt: serverTimestamp() })
+  b.set(doc(db, 'admins', cred.user.uid), { role: 'owner', name: name.trim(), email: em, active: true, createdAt: serverTimestamp() })
+  try {
+    await b.commit()
+  } catch {
+    await signOut(auth)
+    throw new Error('The owner account already exists. Please sign in.')
+  }
+  location.reload()
 }
 export async function adminLogout() {
   if (isDemo) { sessionStorage.removeItem('sa_demo_admin'); location.reload(); return }
